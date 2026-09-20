@@ -1,0 +1,92 @@
+import { describe, it, expect } from 'vitest'
+import {
+  formatMesos,
+  formatWithCommas,
+  parseMesosInput,
+  parseManInput,
+  formatManInputValue,
+} from './mesosFormatter'
+
+describe('formatWithCommas', () => {
+  it('천 단위 쉼표를 붙인다', () => {
+    expect(formatWithCommas(5229444)).toBe('5,229,444')
+    expect(formatWithCommas(1000)).toBe('1,000')
+    expect(formatWithCommas(0)).toBe('0')
+  })
+})
+
+describe('formatMesos', () => {
+  it('억/만 단위로 축약한다', () => {
+    expect(formatMesos(5_800_000)).toBe('580만')
+    expect(formatMesos(123_450_000)).toBe('1억 2,345만')
+    expect(formatMesos(327_540_000)).toBe('3억 2,754만')
+  })
+
+  it('1만 미만은 그대로 표시한다', () => {
+    expect(formatMesos(9_500)).toBe('9,500')
+    expect(formatMesos(0)).toBe('0')
+  })
+
+  it('소수점 첫째 자리까지 근사 표시한다', () => {
+    expect(formatMesos(5_229_444)).toBe('522.9만')
+    expect(formatMesos(280_556)).toBe('28.1만')
+  })
+
+  it('음수도 부호를 유지한다', () => {
+    expect(formatMesos(-120_000)).toBe('-12만')
+  })
+})
+
+describe('parseManInput', () => {
+  it('만 단위 숫자를 실제 메소로 변환한다', () => {
+    expect(parseManInput('577')).toBe(5_770_000)
+    expect(parseManInput('92')).toBe(920_000)
+    expect(parseManInput('1,234')).toBe(12_340_000)
+  })
+
+  it('소수점을 쓰면 천 메소 단위까지 표현할 수 있다', () => {
+    expect(parseManInput('577.5')).toBe(5_775_000)
+    expect(parseManInput('92.3')).toBe(923_000)
+    expect(parseManInput('0.1')).toBe(1_000)
+  })
+
+  it('타이핑 도중 상태("577.")도 null이 아니라 정수로 파싱된다', () => {
+    expect(parseManInput('577.')).toBe(5_770_000)
+  })
+
+  it('빈 문자열은 null', () => {
+    expect(parseManInput('')).toBeNull()
+    expect(parseManInput('.')).toBeNull()
+  })
+})
+
+describe('formatManInputValue', () => {
+  it('실제 메소를 만 단위 입력값으로 되돌린다', () => {
+    expect(formatManInputValue(5_770_000)).toBe('577')
+    expect(formatManInputValue(920_000)).toBe('92')
+    expect(formatManInputValue(12_340_000)).toBe('1,234')
+  })
+
+  it('천 메소 단위 소수점도 정확히 표시한다', () => {
+    expect(formatManInputValue(5_775_000)).toBe('577.5')
+    expect(formatManInputValue(923_000)).toBe('92.3')
+    expect(formatManInputValue(1_000)).toBe('0.1')
+  })
+})
+
+describe('parseMesosInput', () => {
+  it('쉼표가 있어도 없어도 동일하게 파싱한다', () => {
+    expect(parseMesosInput('920,000')).toBe(920000)
+    expect(parseMesosInput('920000')).toBe(920000)
+  })
+
+  it('빈 문자열은 null', () => {
+    expect(parseMesosInput('')).toBeNull()
+    expect(parseMesosInput('   ')).toBeNull()
+  })
+
+  it('숫자가 아닌 문자는 제거하고 파싱한다', () => {
+    expect(parseMesosInput('920,000원')).toBe(920000)
+    expect(parseMesosInput('abc')).toBeNull()
+  })
+})

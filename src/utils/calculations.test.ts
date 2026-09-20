@@ -1,0 +1,133 @@
+import { describe, it, expect } from 'vitest'
+import {
+  calculateExpectedSeedsPerPotion,
+  calculateExpectedCostPerPotion,
+  calculateNetPotionSalePrice,
+  calculateProfitPerPotion,
+  calculateBreakEvenPotionPrice,
+  calculateMaxSeedPrice,
+  calculateBatchProfit,
+  calculateAll,
+  judgeVerdict,
+} from './calculations'
+
+// 명세서 13번 섹션 예시값
+const SEED_PRICE = 920_000
+const CRYSTAL_PRICE = 350_000
+const POTION_PRICE = 5_800_000
+
+describe('calculateExpectedSeedsPerPotion', () => {
+  it('재획비 1개당 기대 씨앗 소모량은 5/0.9', () => {
+    expect(calculateExpectedSeedsPerPotion()).toBeCloseTo(5 / 0.9, 10)
+  })
+})
+
+describe('calculateExpectedCostPerPotion', () => {
+  it('스펙 예시값과 일치한다 (씨앗 92만/결정 35만)', () => {
+    const expectedSeedCost = (SEED_PRICE * 50) / 9
+    const expectedCrystalCost = CRYSTAL_PRICE / 3
+    const expectedStoneCost = 10_000 / 6
+    const cost = calculateExpectedCostPerPotion(SEED_PRICE, CRYSTAL_PRICE)
+
+    expect(cost.seedCost).toBeCloseTo(expectedSeedCost, 6)
+    expect(cost.crystalCost).toBeCloseTo(expectedCrystalCost, 6)
+    expect(cost.stoneCost).toBeCloseTo(expectedStoneCost, 6)
+    expect(cost.totalCost).toBeCloseTo(expectedSeedCost + expectedCrystalCost + expectedStoneCost, 6)
+
+    // 문서에 적힌 반올림 값과도 근사 일치
+    expect(Math.round(cost.seedCost)).toBe(5_111_111)
+    expect(Math.round(cost.crystalCost)).toBe(116_667)
+    expect(Math.round(cost.stoneCost)).toBe(1_667)
+    expect(Math.round(cost.totalCost)).toBe(5_229_444)
+  })
+})
+
+describe('calculateNetPotionSalePrice', () => {
+  it('경매장 수수료 5%를 차감한다', () => {
+    expect(calculateNetPotionSalePrice(POTION_PRICE)).toBeCloseTo(5_510_000, 4)
+  })
+})
+
+describe('calculateProfitPerPotion', () => {
+  it('스펙 예시값 기준 기대이익/ROI가 문서 값과 근사 일치한다', () => {
+    const result = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+
+    expect(Math.round(result.auctionFee)).toBe(290_000)
+    expect(Math.round(result.netSalePrice)).toBe(5_510_000)
+    expect(Math.round(result.profit)).toBe(280_556)
+    // 문서의 5.37%는 손계산 반올림 오차, 정밀 계산값은 약 5.365%
+    expect(result.roi).toBeCloseTo(5.365, 1)
+  })
+
+  it('원가가 판매가를 넘으면 손해로 계산된다', () => {
+    const result = calculateProfitPerPotion(2_000_000, CRYSTAL_PRICE, POTION_PRICE)
+    expect(result.profit).toBeLessThan(0)
+  })
+})
+
+describe('손익분기 계산', () => {
+  it('breakEvenPotionPrice에 판매하면 이익이 0에 수렴한다', () => {
+    const breakEven = calculateBreakEvenPotionPrice(SEED_PRICE, CRYSTAL_PRICE)
+    expect(Math.round(breakEven)).toBe(5_504_678)
+
+    const result = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, breakEven)
+    expect(result.profit).toBeCloseTo(0, 4)
+  })
+
+  it('maxSeedPrice로 씨앗을 사면 이익이 0에 수렴한다', () => {
+    const maxSeed = calculateMaxSeedPrice(CRYSTAL_PRICE, POTION_PRICE)
+    expect(Math.round(maxSeed)).toBe(970_500)
+
+    const result = calculateProfitPerPotion(maxSeed, CRYSTAL_PRICE, POTION_PRICE)
+    expect(result.profit).toBeCloseTo(0, 4)
+  })
+})
+
+describe('calculateBatchProfit', () => {
+  it('스펙 예시값과 일치하고 개당 이익의 6배와 근사 일치한다', () => {
+    const batch = calculateBatchProfit(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+    const perPotion = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+
+    expect(Math.round(batch.totalCost)).toBe(31_376_667)
+    expect(Math.round(batch.netRevenue)).toBe(33_060_000)
+    expect(Math.round(batch.profit)).toBe(1_683_333)
+    expect(batch.profit).toBeCloseTo(perPotion.profit * 6, 4)
+  })
+})
+
+describe('억까 모드 (오일 성공률 85%)', () => {
+  it('성공률이 낮아지면 기대 씨앗 소모량과 원가가 늘어난다', () => {
+    const normal = calculateExpectedSeedsPerPotion(0.9)
+    const pessimistic = calculateExpectedSeedsPerPotion(0.85)
+    expect(pessimistic).toBeGreaterThan(normal)
+    expect(pessimistic).toBeCloseTo(5 / 0.85, 10)
+  })
+
+  it('85% 모드로 계산한 전체 결과가 기본(90%) 결과보다 이익이 낮다', () => {
+    const normalResult = calculateAll(
+      { seedPrice: SEED_PRICE, crystalPrice: CRYSTAL_PRICE, potionPrice: POTION_PRICE },
+      0.9,
+    )
+    const pessimisticResult = calculateAll(
+      { seedPrice: SEED_PRICE, crystalPrice: CRYSTAL_PRICE, potionPrice: POTION_PRICE },
+      0.85,
+    )
+    expect(pessimisticResult.perPotion.profit).toBeLessThan(normalResult.perPotion.profit)
+    expect(pessimisticResult.perPotion.cost.totalCost).toBeGreaterThan(normalResult.perPotion.cost.totalCost)
+  })
+
+  it('oilSuccessRate 인자를 생략하면 기존 90% 기본값과 동일하다', () => {
+    const withDefault = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+    const explicit90 = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE, 0.9)
+    expect(withDefault.profit).toBeCloseTo(explicit90.profit, 10)
+  })
+})
+
+describe('judgeVerdict', () => {
+  it('이익/손해/손익분기를 올바르게 판정한다', () => {
+    expect(judgeVerdict(100_000, 5_000_000)).toBe('profit')
+    expect(judgeVerdict(-100_000, 5_000_000)).toBe('loss')
+    expect(judgeVerdict(100, 5_000_000)).toBe('breakeven')
+    expect(judgeVerdict(0, 5_000_000)).toBe('breakeven')
+  })
+})

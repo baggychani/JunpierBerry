@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans KR', sans-serif;
+  background: radial-gradient(circle at top, #bfe8ff 0%, #8fd3f4 40%, #6dbf6d 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* 메이플스토리 UI 창 느낌의 패널 */
+@layer components {
+  .maple-panel {
+    background-image: linear-gradient(180deg, #fff8e7 0%, #fdeecb 100%);
+    border: 3px solid #8a5a2b;
+    border-radius: 18px;
+    box-shadow: 0 6px 0 rgba(90, 57, 33, 0.35), 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  /* 판정 배너는 그라데이션 대신 단색 배경을 쓴다 (.maple-panel의 background-image를 명시적으로 지운다) */
+  .verdict-banner {
+    background-image: none;
+  }
+
+  .verdict-profit {
+    background-color: #4caf50;
+  }
+
+  .verdict-loss {
+    background-color: #ef4444;
+  }
+
+  .verdict-breakeven {
+    background-color: #ffc93c;
+  }
+}
