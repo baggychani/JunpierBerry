@@ -53,7 +53,7 @@ export function ResultPanel({ inputs, result, oilSuccessRate }: ResultPanelProps
             src={shinchangsub}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+            className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto object-contain object-right opacity-70 mix-blend-multiply"
           />
         )}
         <div className="relative flex flex-col items-center gap-1">
