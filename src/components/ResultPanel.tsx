@@ -1,6 +1,6 @@
 import type { CraftingInputs, FullCalculationResult } from '../utils/calculations'
 import { formatMesos, formatWithCommas } from '../utils/mesosFormatter'
-import shinchangsub from '../assets/shinchangsub.webp'
+import shinchangsub from '../assets/shinchangsub.png'
 
 /** 이 ROI(%) 이상으로 이득일 때만 배너에 신창섭을 연하게 띄운다 */
 const SHINCHANGSUB_ROI_THRESHOLD = 10
@@ -53,7 +53,7 @@ export function ResultPanel({ inputs, result, oilSuccessRate }: ResultPanelProps
             src={shinchangsub}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto object-contain object-right opacity-70 mix-blend-multiply"
+            className="animate-jiggle pointer-events-none absolute inset-y-0 right-0 h-full w-auto object-contain object-right opacity-80 mix-blend-multiply"
           />
         )}
         <div className="relative flex flex-col items-center gap-1">

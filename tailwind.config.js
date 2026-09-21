@@ -20,6 +20,17 @@ export default {
       boxShadow: {
         pixel: '4px 4px 0 rgba(0,0,0,0.25)',
       },
+      keyframes: {
+        jiggle: {
+          '0%, 100%': { transform: 'scale(1)' },
+          '30%': { transform: 'scale(1.07)' },
+          '55%': { transform: 'scale(0.97)' },
+          '80%': { transform: 'scale(1.03)' },
+        },
+      },
+      animation: {
+        jiggle: 'jiggle 1.6s ease-in-out infinite',
+      },
     },
   },
   plugins: [],

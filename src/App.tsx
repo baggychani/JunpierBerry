@@ -118,6 +118,10 @@ export default function App() {
           가격을 입력하세요
         </div>
       )}
+
+      <footer className="pb-2 pt-4 text-center font-body text-[11px] text-maple-brown/50">
+        © {new Date().getFullYear()} 호엥지기 · 엘리시움
+      </footer>
     </div>
   )
 }
