@@ -41,11 +41,6 @@ export function ResultPanel({ inputs, result, oilSuccessRate }: ResultPanelProps
     <div className="flex flex-col gap-5">
       {/* 최종 판단 배너 */}
       <div className={`maple-panel flex flex-col items-center gap-1 px-6 py-5 text-center ${VERDICT_STYLE[verdict]}`}>
-        {isPessimistic && (
-          <span className="mb-1 rounded-full bg-black/20 px-3 py-0.5 font-body text-[11px] font-medium tracking-wide">
-            억까 모드 · 성공률 {Math.round(oilSuccessRate * 100)}%로 계산 중
-          </span>
-        )}
         <span className="font-display text-2xl tracking-wide">{VERDICT_TEXT[verdict]}</span>
         <span className="font-display text-3xl">
           {signed(Math.round(perPotion.profit))} 메소 / 개
