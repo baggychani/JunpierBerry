@@ -1,5 +1,9 @@
 import type { CraftingInputs, FullCalculationResult } from '../utils/calculations'
 import { formatMesos, formatWithCommas } from '../utils/mesosFormatter'
+import shinchangsub from '../assets/shinchangsub.webp'
+
+/** 이 ROI(%) 이상으로 이득일 때만 배너에 신창섭을 연하게 띄운다 */
+const SHINCHANGSUB_ROI_THRESHOLD = 10
 
 interface ResultPanelProps {
   inputs: CraftingInputs
@@ -36,19 +40,32 @@ export function ResultPanel({ inputs, result, oilSuccessRate }: ResultPanelProps
   const { perPotion, breakEvenPotionPrice, maxSeedPrice, seedPriceMargin, batch, verdict } = result
   const marginIsGood = seedPriceMargin >= 0
   const isPessimistic = oilSuccessRate < 0.9
+  const showShinchangsub = verdict === 'profit' && perPotion.roi >= SHINCHANGSUB_ROI_THRESHOLD
 
   return (
     <div className="flex flex-col gap-5">
       {/* 최종 판단 배너 */}
-      <div className={`maple-panel flex flex-col items-center gap-1 px-6 py-5 text-center ${VERDICT_STYLE[verdict]}`}>
-        <span className="font-display text-2xl tracking-wide">{VERDICT_TEXT[verdict]}</span>
-        <span className="font-display text-3xl">
-          {signed(Math.round(perPotion.profit))} 메소 / 개
-        </span>
-        <span className="font-body text-sm opacity-90">
-          기대수익률 {perPotion.roi >= 0 ? '+' : ''}
-          {perPotion.roi.toFixed(2)}%
-        </span>
+      <div
+        className={`maple-panel relative flex flex-col items-center gap-1 overflow-hidden px-6 py-5 text-center ${VERDICT_STYLE[verdict]}`}
+      >
+        {showShinchangsub && (
+          <img
+            src={shinchangsub}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+          />
+        )}
+        <div className="relative flex flex-col items-center gap-1">
+          <span className="font-display text-2xl tracking-wide">{VERDICT_TEXT[verdict]}</span>
+          <span className="font-display text-3xl">
+            {signed(Math.round(perPotion.profit))} 메소 / 개
+          </span>
+          <span className="font-body text-sm opacity-90">
+            기대수익률 {perPotion.roi >= 0 ? '+' : ''}
+            {perPotion.roi.toFixed(2)}%
+          </span>
+        </div>
       </div>
 
       {/* 핵심 3숫자 */}
@@ -102,10 +119,6 @@ export function ResultPanel({ inputs, result, oilSuccessRate }: ResultPanelProps
           emphasis
         />
       </div>
-
-      <p className="px-2 text-center font-body text-xs text-maple-brown/60">
-        ※ 위 기대이익은 24시간 제작 레시피권(700만 메소) 비용을 제외한 재료 마진 기준입니다. 직접 채집한 씨앗과 피로도 비용도 포함하지 않았습니다.
-      </p>
 
       <p className="pb-2 text-center font-body text-[11px] text-maple-brown/50">
         오일 제작 성공률 {Math.round(oilSuccessRate * 100)}%
