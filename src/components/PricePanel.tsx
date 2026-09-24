@@ -48,7 +48,7 @@ export function PricePanel({
         <div>
           <p className="font-body text-sm font-medium text-maple-brown">억까 시뮬레이션</p>
           <p className="font-body text-xs text-maple-brown/60">
-            오일 성공률을 {NORMAL_PERCENT}% 대신 {PESSIMISTIC_PERCENT}%로 깎아서 최악의 경우를 미리 계산
+            오일 성공률 {NORMAL_PERCENT}% → {PESSIMISTIC_PERCENT}%
           </p>
         </div>
         <Switch checked={pessimisticMode} onChange={onPessimisticModeChange} label="억까 시뮬레이션" />

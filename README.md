@@ -35,12 +35,15 @@ npm run preview # 빌드 결과물 로컬 프리뷰
 src/
   constants/crafting.ts   # 제작 레시피 고정 상수 (성공률, 수수료, 현자의 돌 가격 등)
   utils/calculations.ts   # 순수 계산 함수 (개당/6개/보유 씨앗 기준 손익, UI와 분리)
-  utils/mesosFormatter.ts # 천단위 쉼표 / 억·만 단위 표시 포맷터
+  utils/luck.ts           # 오일 개수 이항분포, 운별(상·하위 1%/10%, 중간) 결과, 이득 볼 확률
+  utils/mesosFormatter.ts # 천단위 쉼표 / 억·만 단위 / 확률 표시 포맷터
   components/
     PricePanel.tsx        # 시세 입력 3개 + 억까 시뮬레이션 스위치
     ResultPanel.tsx       # 결과 영역 조립 (VerdictBanner / KeyStats / BreakdownCard)
     BreakdownCard.tsx     # 손익 상세 탭 (개당 / 6개 / 내 씨앗)
     SeedPlanView.tsx      # 보유 씨앗 → 오일 → 재획비 계산 결과
+    LuckPanel.tsx         # "내 씨앗" 탭의 오일 운빨 분포 (넓은 화면은 오른쪽 여백, 그 외는 결과 아래)
+    OilDistributionChart.tsx # 분포 막대그래프 (손익분기선, 정배, 가운데 80% 구간)
   App.tsx                 # 상태 + localStorage 저장 + 레이아웃
 ```
 

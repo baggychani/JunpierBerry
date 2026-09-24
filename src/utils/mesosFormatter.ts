@@ -21,6 +21,34 @@ export function formatSignedPercent(value: number): string {
   return `${rounded >= 0 ? '+' : ''}${rounded.toFixed(2)}%`
 }
 
+/** 확률(0~1)을 퍼센트로: 0.998095 -> "99.8%". 0/1이 아닌데 반올림하면 0%·100%가 되는 값은 미만/초과로 표시 */
+export function formatProbability(prob: number): string {
+  if (prob <= 0) return '0%'
+  if (prob >= 1) return '100%'
+  const percent = prob * 100
+  if (percent < 0.05) return '0.1% 미만'
+  if (percent >= 99.95) return '99.9% 초과'
+  return `${(Math.round(percent * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`
+}
+
+const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+
+/** 아주 작은 확률을 log10 값으로 받아 "약 4×10⁻¹²" 형태로 표시 (확률 자체로는 0으로 뭉개지는 경우용) */
+export function formatTinyProbability(log10: number): string {
+  if (log10 > -4) return formatProbability(10 ** log10)
+  let exponent = Math.floor(log10)
+  let mantissa = Math.round(10 ** (log10 - exponent))
+  if (mantissa === 10) {
+    mantissa = 1
+    exponent += 1
+  }
+  const superscript = String(-exponent)
+    .split('')
+    .map((d) => SUPERSCRIPT_DIGITS[Number(d)])
+    .join('')
+  return `약 ${mantissa}×10⁻${superscript}`
+}
+
 /**
  * 한국식 억/만 단위 축약 표시.
  * formatMesos(5800000) -> "580만"

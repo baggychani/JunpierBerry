@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react'
 import type { BreakdownTab } from './components/BreakdownCard'
+import { LuckPanel } from './components/LuckPanel'
 import { PricePanel, type PriceKey } from './components/PricePanel'
 import { ResultPanel } from './components/ResultPanel'
 import { OIL_CRAFT_SUCCESS_RATE, PESSIMISTIC_OIL_SUCCESS_RATE } from './constants/crafting'
-import { calculateAll } from './utils/calculations'
+import { calculateAll, calculateSeedPlan } from './utils/calculations'
 
 const STORAGE_KEY = 'juniperberry-expert:last-prices'
+
+/** 시세 입력 | 결과 2단 그리드. 푸터도 같은 틀을 써서 결과 열 기준으로 가운데 정렬한다 */
+const TWO_COLUMN_GRID = 'grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]'
+
 
 interface StoredState {
   seedPrice: number | null
@@ -58,6 +63,18 @@ export default function App() {
 
   const { seedPrice, crystalPrice, potionPrice, pessimisticMode, seedCount } = state
   const oilSuccessRate = pessimisticMode ? PESSIMISTIC_OIL_SUCCESS_RATE : OIL_CRAFT_SUCCESS_RATE
+  const inputs =
+    seedPrice !== null && crystalPrice !== null && potionPrice !== null
+      ? { seedPrice, crystalPrice, potionPrice }
+      : null
+  const plan =
+    inputs && seedCount !== null
+      ? calculateSeedPlan(seedCount, inputs.seedPrice, inputs.crystalPrice, inputs.potionPrice, oilSuccessRate)
+      : null
+  const luckPanel =
+    inputs && plan && breakdownTab === 'seeds' && plan.oilAttempts > 0 ? (
+      <LuckPanel plan={plan} inputs={inputs} oilSuccessRate={oilSuccessRate} />
+    ) : null
 
   const patch = (partial: Partial<StoredState>) => setState((s) => ({ ...s, ...partial }))
 
@@ -70,7 +87,7 @@ export default function App() {
         </h1>
       </header>
 
-      <main className="mt-6 grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
+      <main className={`relative mt-6 ${TWO_COLUMN_GRID} lg:items-start`}>
         <PricePanel
           className="lg:sticky lg:top-6"
           prices={{ seedPrice, crystalPrice, potionPrice }}
@@ -79,23 +96,37 @@ export default function App() {
           onPessimisticModeChange={(value) => patch({ pessimisticMode: value })}
         />
 
-        {seedPrice !== null && crystalPrice !== null && potionPrice !== null ? (
+        {inputs ? (
           <ResultPanel
-            inputs={{ seedPrice, crystalPrice, potionPrice }}
-            result={calculateAll({ seedPrice, crystalPrice, potionPrice }, oilSuccessRate)}
+            inputs={inputs}
+            result={calculateAll(inputs, oilSuccessRate)}
             oilSuccessRate={oilSuccessRate}
             tab={breakdownTab}
             onTabChange={setBreakdownTab}
+            plan={plan}
             seedCount={seedCount}
             onSeedCountChange={(value) => patch({ seedCount: value })}
-          />
+          >
+            {luckPanel && <div className="min-[1660px]:hidden">{luckPanel}</div>}
+          </ResultPanel>
         ) : (
           <div className="maple-panel px-6 py-10 text-center font-body text-maple-brown/70">가격을 입력하세요</div>
         )}
+
+        {luckPanel && (
+          // 넓은 화면(본문 992px 옆 여백에 18rem 이상 남는 1660px~)에서는 결과 열 오른쪽 바깥에 띄운다.
+          // 그리드 흐름 밖(absolute)이라 이 패널이 생기거나 사라져도 기존 카드들의 가로 위치는 그대로다.
+          // 표시 여부는 CSS 미디어쿼리로 정해서 창 크기가 바뀌어도 JS 이벤트 없이 바로 따라간다.
+          <aside className="absolute inset-y-0 left-[calc(100%_+_1.25rem)] hidden w-[min(24rem,calc(50vw_-_50%_-_2.5rem))] min-[1660px]:block">
+            <div className="sticky top-6">{luckPanel}</div>
+          </aside>
+        )}
       </main>
 
-      <footer className="mt-auto pb-2 pt-8 text-center font-body text-[11px] text-maple-brown/50">
-        © {new Date().getFullYear()} 호엥지기 · 엘리시움
+      <footer className={`mt-auto pb-2 pt-8 ${TWO_COLUMN_GRID}`}>
+        <p className="text-center font-body text-[11px] text-maple-brown/50 lg:col-start-2">
+          © {new Date().getFullYear()} 호엥지기 · 엘리시움
+        </p>
       </footer>
     </div>
   )

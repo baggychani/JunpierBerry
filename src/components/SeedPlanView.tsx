@@ -100,9 +100,9 @@ export function SeedPlanView({ plan, oilSuccessRate, seedCount, onSeedCountChang
             )}
           </div>
 
-          {plan.batches > 0 && leftover && (
+          {plan.batches > 0 && (
             <p className="text-center font-body text-[11px] text-maple-brown/50">
-              남는 재료는 다음 제작에 쓰이므로 손익에서 제외했어요.
+              시도에 쓴 씨앗은 전부 원가로, 남는 오일은 0원으로 계산했어요.
             </p>
           )}
         </>

@@ -1,0 +1,109 @@
+import { useMemo } from 'react'
+import type { CraftingInputs, SeedPlanResult } from '../utils/calculations'
+import { analyzeLuck, MAX_LUCK_ATTEMPTS } from '../utils/luck'
+import { formatMesos, formatProbability, formatTinyProbability, formatWithCommas } from '../utils/mesosFormatter'
+import { OilDistributionChart } from './OilDistributionChart'
+
+const signedMesos = (value: number) => `${Math.round(value) > 0 ? '+' : ''}${formatMesos(value)}`
+
+interface LuckPanelProps {
+  plan: SeedPlanResult
+  inputs: CraftingInputs
+  oilSuccessRate: number
+}
+
+export function LuckPanel({ plan, inputs, oilSuccessRate }: LuckPanelProps) {
+  const attempts = plan.oilAttempts
+  const tooLarge = attempts > MAX_LUCK_ATTEMPTS
+  const { seedPrice, crystalPrice, potionPrice } = inputs
+  const luck = useMemo(
+    () => (tooLarge ? null : analyzeLuck(attempts, oilSuccessRate, { seedPrice, crystalPrice, potionPrice })),
+    [tooLarge, attempts, oilSuccessRate, seedPrice, crystalPrice, potionPrice],
+  )
+  const allSuccessIsRare = luck !== null && luck.allSuccessLog10 <= -4
+  const ratePercent = Math.round(oilSuccessRate * 100)
+
+  return (
+    <section className="maple-panel flex flex-col gap-4 px-5 py-4" aria-label="오일 운빨 분포">
+      <div>
+        <h3 className="font-display text-lg text-maple-brown">오일 운빨 분포</h3>
+        <p className="font-body text-xs text-maple-brown/60">
+          씨앗 {formatWithCommas(plan.seeds)}개 → 오일 {formatWithCommas(attempts)}회 시도 · 성공률 {ratePercent}%
+        </p>
+      </div>
+
+      {!luck ? (
+        <p className="rounded-xl bg-maple-brown/10 px-3 py-2 font-body text-sm text-maple-brown/80">
+          시도 횟수가 너무 많아서 분포 계산은 생략했어요.
+        </p>
+      ) : (
+        <>
+          <div className="flex flex-col items-center rounded-xl border-2 border-maple-brown/20 bg-white/70 px-3 py-3 text-center">
+            <span className="font-body text-xs text-maple-brown/60">이득 볼 확률</span>
+            <span
+              className={`font-display text-4xl ${
+                luck.profitProbability >= 0.9
+                  ? 'text-maple-leaf'
+                  : luck.profitProbability >= 0.5
+                    ? 'text-maple-orange'
+                    : 'text-red-600'
+              }`}
+            >
+              {formatProbability(luck.profitProbability)}
+            </span>
+            <span className="font-body text-[11px] text-maple-brown/60">
+              {luck.breakEvenOils === null
+                ? '전부 성공해도 손해'
+                : luck.breakEvenOils === 0
+                  ? '오일이 몇 개가 나와도 이득'
+                  : `오일 ${formatWithCommas(luck.breakEvenOils)}개 이상이면 이득`}
+              {' · '}정배 {luck.mean.toLocaleString('en-US', { maximumFractionDigits: 1 })}개 (±
+              {luck.sd.toLocaleString('en-US', { maximumFractionDigits: 1 })})
+            </span>
+          </div>
+
+          <OilDistributionChart luck={luck} />
+
+          <div>
+            <table className="w-full border-collapse font-body text-sm text-maple-brown">
+              <caption className="pb-1 text-left text-[11px] text-maple-brown/60">
+                100명이 같은 씨앗으로 돌리면: 상위 1% ≈ 1등 · 상위 10% ≈ 10등 · 중간 ≈ 50등
+              </caption>
+              <thead>
+                <tr className="border-b border-maple-brown/20 text-[11px] text-maple-brown/60">
+                  <th scope="col" className="py-1 text-left font-medium">운</th>
+                  <th scope="col" className="py-1 text-right font-medium">오일</th>
+                  <th scope="col" className="py-1 text-right font-medium">재획비</th>
+                  <th scope="col" className="py-1 text-right font-medium">순이익</th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {luck.rows.map(({ key, label, outcome }) => (
+                  <tr key={key} className={`border-b border-maple-brown/10 last:border-none ${key === 'median' ? 'font-bold' : ''}`}>
+                    <th scope="row" className="py-1.5 text-left font-medium text-maple-brown/80">
+                      {label}
+                    </th>
+                    <td className="py-1.5 text-right">{formatWithCommas(outcome.oils)}개</td>
+                    <td className="py-1.5 text-right">{formatWithCommas(outcome.potions)}개</td>
+                    <td className={`py-1.5 text-right ${outcome.profit < 0 ? 'text-red-600' : 'text-maple-leaf'}`}>
+                      {signedMesos(outcome.profit)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="flex flex-col gap-0.5 font-body text-[11px] text-maple-brown/55">
+            <li>
+              {allSuccessIsRare
+                ? `최대는 전부 성공한 ${formatWithCommas(attempts)}개지만, 확률이 ${formatTinyProbability(luck.allSuccessLog10)}라 사실상 불가능해요.`
+                : `전부 성공해서 ${formatWithCommas(attempts)}개가 나올 확률은 ${formatTinyProbability(luck.allSuccessLog10)}예요.`}
+            </li>
+            <li>시도에 쓴 씨앗은 전부 원가로, 남는 오일은 0원으로 계산했어요.</li>
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}

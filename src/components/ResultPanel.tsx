@@ -4,12 +4,8 @@ import {
   PHILOSOPHER_STONE_PRICE,
   POTIONS_PER_BATCH,
 } from '../constants/crafting'
-import {
-  calculateSeedPlan,
-  type CraftingInputs,
-  type FullCalculationResult,
-  type SeedPlanResult,
-} from '../utils/calculations'
+import type { ReactNode } from 'react'
+import type { CraftingInputs, FullCalculationResult, SeedPlanResult } from '../utils/calculations'
 import { formatWithCommas } from '../utils/mesosFormatter'
 import { BreakdownCard, type BreakdownTab } from './BreakdownCard'
 import { KeyStats } from './KeyStats'
@@ -21,8 +17,11 @@ interface ResultPanelProps {
   oilSuccessRate: number
   tab: BreakdownTab
   onTabChange: (tab: BreakdownTab) => void
+  plan: SeedPlanResult | null
   seedCount: number | null
   onSeedCountChange: (value: number | null) => void
+  /** 손익 상세 카드 바로 아래에 붙일 내용 (좁은 화면의 운빨 분포 패널) */
+  children?: ReactNode
 }
 
 /** 선택한 탭에 맞춰 상단 배너에 보여줄 기대이익과 기준 수량 */
@@ -45,14 +44,12 @@ export function ResultPanel({
   oilSuccessRate,
   tab,
   onTabChange,
+  plan,
   seedCount,
   onSeedCountChange,
+  children,
 }: ResultPanelProps) {
   const isPessimistic = oilSuccessRate < OIL_CRAFT_SUCCESS_RATE
-  const plan =
-    seedCount === null
-      ? null
-      : calculateSeedPlan(seedCount, inputs.seedPrice, inputs.crystalPrice, inputs.potionPrice, oilSuccessRate)
 
   return (
     <div className="flex flex-col gap-5">
@@ -67,6 +64,7 @@ export function ResultPanel({
         seedCount={seedCount}
         onSeedCountChange={onSeedCountChange}
       />
+      {children}
 
       <p className="text-balance text-center font-body text-[11px] text-maple-brown/50">
         오일 제작 성공률 {Math.round(oilSuccessRate * 100)}%

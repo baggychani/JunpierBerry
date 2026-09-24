@@ -26,7 +26,7 @@ export const POTIONS_PER_BATCH = 6
 export const POTION_CRAFT_SUCCESS_RATE = 1
 
 /** 현자의 돌 1개 가격 (고정) */
-export const PHILOSOPHER_STONE_PRICE = 10_000
+export const PHILOSOPHER_STONE_PRICE = 5_000
 
 /** 경매장 판매 수수료율 */
 export const AUCTION_FEE_RATE = 0.05

@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import {
   formatMesos,
+  formatProbability,
   formatSigned,
   formatSignedPercent,
+  formatTinyProbability,
   formatWithCommas,
   parseMesosInput,
   parseManInput,
@@ -27,6 +29,32 @@ describe('formatSigned', () => {
   it('반올림하면 0이 되는 음수는 "+-0"이 아니라 "+0"', () => {
     expect(formatSigned(-0.3)).toBe('+0')
     expect(formatWithCommas(-0.3)).toBe('0')
+  })
+})
+
+describe('formatProbability', () => {
+  it('소수 첫째 자리 퍼센트로 표시한다', () => {
+    expect(formatProbability(0.998095)).toBe('99.8%')
+    expect(formatProbability(0.125)).toBe('12.5%')
+    expect(formatProbability(0.5)).toBe('50%')
+  })
+
+  it('0/1이 아닌데 반올림으로 0%·100%가 되는 값은 미만/초과로 표시한다', () => {
+    expect(formatProbability(0.0001)).toBe('0.1% 미만')
+    expect(formatProbability(0.99999)).toBe('99.9% 초과')
+    expect(formatProbability(0)).toBe('0%')
+    expect(formatProbability(1)).toBe('100%')
+  })
+})
+
+describe('formatTinyProbability', () => {
+  it('아주 작은 확률을 과학적 표기로 보여준다', () => {
+    expect(formatTinyProbability(Math.log10(4.04e-12))).toBe('약 4×10⁻¹²')
+    expect(formatTinyProbability(Math.log10(9.7e-8))).toBe('약 1×10⁻⁷')
+  })
+
+  it('충분히 큰 확률은 퍼센트로 보여준다', () => {
+    expect(formatTinyProbability(Math.log10(0.25))).toBe('25%')
   })
 })
 

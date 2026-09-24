@@ -160,7 +160,10 @@ export interface SeedPlanResult {
   potions: number
   crystalsNeeded: number
   stonesNeeded: number
-  /** 실제로 제작이 확정된 분량(batches회)의 손익. 남는 씨앗/오일은 이월되므로 제외 */
+  /**
+   * 예상 오일 개수대로 나왔을 때의 손익. 시도에 쓴 씨앗은 전부 원가(남는 오일을 만든 씨앗 포함),
+   * 매출은 이번에 만든 재획비만 (남는 오일은 0원). 시도하지 않고 남은 씨앗(6개 미만)은 원가에서 뺀다.
+   */
   totals: BatchResult
 }
 
@@ -183,7 +186,14 @@ export function calculateSeedPlan(
   const oilAttempts = Math.floor(safeSeeds / SEEDS_PER_OIL_ATTEMPT)
   const expectedOils = Math.floor(oilAttempts * oilSuccessRate + FLOOR_EPSILON)
   const batches = Math.floor(expectedOils / OILS_PER_POTION_BATCH)
-  const batch = calculateBatchProfit(seedPrice, crystalPrice, potionPrice, oilSuccessRate)
+  const potions = batches * POTIONS_PER_BATCH
+
+  const seedCost = oilAttempts * SEEDS_PER_OIL_ATTEMPT * seedPrice
+  const crystalCost = batches * CRYSTALS_PER_POTION_BATCH * crystalPrice
+  const stoneCost = batches * STONES_PER_POTION_BATCH * PHILOSOPHER_STONE_PRICE
+  const totalCost = seedCost + crystalCost + stoneCost
+  const grossRevenue = potions * potionPrice
+  const netRevenue = grossRevenue * AUCTION_NET_RATE
 
   return {
     seeds: safeSeeds,
@@ -192,10 +202,49 @@ export function calculateSeedPlan(
     expectedOils,
     oilsLeft: expectedOils - batches * OILS_PER_POTION_BATCH,
     batches,
-    potions: batches * POTIONS_PER_BATCH,
+    potions,
     crystalsNeeded: batches * CRYSTALS_PER_POTION_BATCH,
     stonesNeeded: batches * STONES_PER_POTION_BATCH,
-    totals: scaleBatchResult(batch, batches),
+    totals: {
+      seedCost,
+      crystalCost,
+      stoneCost,
+      totalCost,
+      grossRevenue,
+      netRevenue,
+      profit: netRevenue - totalCost,
+    },
+  }
+}
+
+export interface OilOutcome {
+  oils: number
+  batches: number
+  potions: number
+  /** 시도에 쓴 씨앗 전부를 원가로 잡고, 이번에 만든 재획비만 매출로 친 순이익 (남는 오일은 0원) */
+  profit: number
+}
+
+/** 오일 시도 oilAttempts회를 해서 실제로 오일이 oils개 나왔을 때의 결과 */
+export function calculateOilOutcome(
+  oils: number,
+  oilAttempts: number,
+  seedPrice: number,
+  crystalPrice: number,
+  potionPrice: number,
+): OilOutcome {
+  const batches = Math.floor(oils / OILS_PER_POTION_BATCH)
+  const netPerBatch =
+    potionPrice * POTIONS_PER_BATCH * AUCTION_NET_RATE -
+    crystalPrice * CRYSTALS_PER_POTION_BATCH -
+    PHILOSOPHER_STONE_PRICE * STONES_PER_POTION_BATCH
+  const seedCost = oilAttempts * SEEDS_PER_OIL_ATTEMPT * seedPrice
+
+  return {
+    oils,
+    batches,
+    potions: batches * POTIONS_PER_BATCH,
+    profit: batches * netPerBatch - seedCost,
   }
 }
 
