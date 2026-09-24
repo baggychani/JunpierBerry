@@ -17,6 +17,8 @@ body,
 body {
   margin: 0;
   font-family: 'Noto Sans KR', sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   background: radial-gradient(circle at top, #bfe8ff 0%, #8fd3f4 40%, #6dbf6d 100%);
   background-attachment: fixed;
   min-height: 100vh;

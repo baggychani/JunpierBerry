@@ -7,6 +7,12 @@ export function formatWithCommas(value: number): string {
   return rounded.toLocaleString('en-US')
 }
 
+/** 부호를 붙인 천 단위 쉼표 표기: +1,234 / -1,234 */
+export function formatSigned(value: number): string {
+  const rounded = Math.round(value)
+  return rounded >= 0 ? `+${formatWithCommas(rounded)}` : formatWithCommas(rounded)
+}
+
 /**
  * 한국식 억/만 단위 축약 표시.
  * formatMesos(5800000) -> "580만"

@@ -8,6 +8,8 @@ import {
   calculateMaxSeedPrice,
   calculateBatchProfit,
   calculateAll,
+  calculateSeedPlan,
+  scaleBatchResult,
   judgeVerdict,
 } from './calculations'
 
@@ -120,6 +122,102 @@ describe('억까 모드 (오일 성공률 85%)', () => {
     const withDefault = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
     const explicit90 = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE, 0.9)
     expect(withDefault.profit).toBeCloseTo(explicit90.profit, 10)
+  })
+})
+
+describe('scaleBatchResult', () => {
+  it('개당(1/6) 값은 기존 개당 계산과 일치한다', () => {
+    const batch = calculateBatchProfit(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+    const perPotion = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+    const scaled = scaleBatchResult(batch, 1 / 6)
+
+    expect(scaled.totalCost).toBeCloseTo(perPotion.cost.totalCost, 6)
+    expect(scaled.seedCost).toBeCloseTo(perPotion.cost.seedCost, 6)
+    expect(scaled.netRevenue).toBeCloseTo(perPotion.netSalePrice, 6)
+    expect(scaled.profit).toBeCloseTo(perPotion.profit, 6)
+  })
+
+  it('0배로 스케일하면 전부 0', () => {
+    const zero = scaleBatchResult(calculateBatchProfit(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE), 0)
+    expect(Object.values(zero).every((v) => v === 0)).toBe(true)
+  })
+})
+
+describe('calculateSeedPlan', () => {
+  const plan = (seeds: number, rate?: number) =>
+    calculateSeedPlan(seeds, SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE, rate)
+
+  it('씨앗 8개면 오일은 1회만 시도하고 씨앗 2개가 남는다 (예상 오일 0.9개는 내림해서 0개)', () => {
+    const result = plan(8)
+    expect(result.oilAttempts).toBe(1)
+    expect(result.seedsLeft).toBe(2)
+    expect(result.expectedOils).toBe(0)
+    expect(result.oilsLeft).toBe(0)
+    expect(result.batches).toBe(0)
+    expect(result.potions).toBe(0)
+    expect(result.totals.profit).toBe(0)
+  })
+
+  it('오일 14개(성공률 100% 가정)면 제작 2회 = 재획비 12개, 오일 4개가 남는다', () => {
+    const result = plan(14 * 6, 1)
+    expect(result.expectedOils).toBe(14)
+    expect(result.batches).toBe(2)
+    expect(result.potions).toBe(12)
+    expect(result.oilsLeft).toBe(4)
+    expect(result.crystalsNeeded).toBe(4)
+    expect(result.stonesNeeded).toBe(2)
+  })
+
+  it('씨앗 300개(90%)는 오일 45개 → 재획비 54개, 이익은 배치 이익의 9배', () => {
+    const result = plan(300)
+    const batch = calculateBatchProfit(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+
+    expect(result.oilAttempts).toBe(50)
+    expect(result.expectedOils).toBe(45)
+    expect(result.batches).toBe(9)
+    expect(result.potions).toBe(54)
+    expect(result.oilsLeft).toBe(0)
+    expect(result.seedsLeft).toBe(0)
+    expect(result.totals.profit).toBeCloseTo(batch.profit * 9, 4)
+    expect(Math.round(result.totals.profit)).toBe(15_150_000)
+  })
+
+  it('억까 모드(85%)면 같은 씨앗으로 만들 수 있는 재획비가 줄어든다', () => {
+    const result = plan(300, 0.85)
+    expect(result.expectedOils).toBe(42) // 42.5를 내림
+    expect(result.batches).toBe(8)
+    expect(result.potions).toBe(48)
+    expect(result.oilsLeft).toBe(2)
+  })
+
+  it('예상 오일 개수는 항상 정수다 (씨앗 2000개: 299.7 → 299개, 남는 오일 4개)', () => {
+    const result = plan(2000)
+    expect(result.oilAttempts).toBe(333)
+    expect(result.seedsLeft).toBe(2)
+    expect(result.expectedOils).toBe(299)
+    expect(result.batches).toBe(59)
+    expect(result.potions).toBe(354)
+    expect(result.oilsLeft).toBe(4)
+    expect(result.crystalsNeeded).toBe(118)
+    expect(result.stonesNeeded).toBe(59)
+  })
+
+  it('남는 재료는 손익(비용)에 포함하지 않는다', () => {
+    // 씨앗 100개(90%): 시도 16회 → 예상 오일 14.4 → 14개 → 제작 2회, 씨앗 4개/오일 4개 남음
+    const result = plan(100)
+    const batch = calculateBatchProfit(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
+
+    expect(result.seedsLeft).toBe(4)
+    expect(result.expectedOils).toBe(14)
+    expect(result.batches).toBe(2)
+    expect(result.oilsLeft).toBe(4)
+    expect(result.totals.totalCost).toBeCloseTo(batch.totalCost * 2, 4)
+  })
+
+  it('0개, 음수, 소수 입력도 안전하게 처리한다', () => {
+    expect(plan(0).potions).toBe(0)
+    expect(plan(-5).oilAttempts).toBe(0)
+    expect(plan(8.9).seeds).toBe(8)
   })
 })
 

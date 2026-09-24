@@ -15,11 +15,9 @@ npm run dev
 
 `npm run dev` 실행 후 터미널에 뜨는 `http://localhost:5173` 주소를 브라우저로 열면 된다.
 
-## 배포 (GitHub Pages)
+## 배포 (Vercel)
 
-1. GitHub에 이 프로젝트로 새 저장소를 만들고 push한다 (기본 브랜치는 `main`).
-2. 저장소 Settings → Pages → Build and deployment → Source를 **GitHub Actions**로 설정한다.
-3. `main` 브랜치에 push하면 `.github/workflows/deploy.yml`이 자동으로 빌드해서 배포한다. 완료되면 Settings → Pages에 뜨는 주소가 공유용 링크.
+Vercel에 GitHub 저장소가 연결되어 있어서 `main` 브랜치에 push하면 자동으로 빌드·배포된다 (https://juniperberry.vercel.app/).
 
 로컬에서 배포 결과물을 미리 보고 싶으면 `npm run build` 후 `npm run preview`.
 
@@ -36,10 +34,14 @@ npm run preview # 빌드 결과물 로컬 프리뷰
 ```
 src/
   constants/crafting.ts   # 제작 레시피 고정 상수 (성공률, 수수료, 현자의 돌 가격 등)
-  utils/calculations.ts   # 순수 계산 함수 (UI와 분리)
+  utils/calculations.ts   # 순수 계산 함수 (개당/6개/보유 씨앗 기준 손익, UI와 분리)
   utils/mesosFormatter.ts # 천단위 쉼표 / 억·만 단위 표시 포맷터
-  components/              # MoneyInput, ResultPanel
-  App.tsx                  # 입력값 상태 + localStorage 저장
+  components/
+    PricePanel.tsx        # 시세 입력 3개 + 억까 시뮬레이션 스위치
+    ResultPanel.tsx       # 결과 영역 조립 (VerdictBanner / KeyStats / BreakdownCard)
+    BreakdownCard.tsx     # 손익 상세 탭 (개당 / 6개 / 내 씨앗)
+    SeedPlanView.tsx      # 보유 씨앗 → 오일 → 재획비 계산 결과
+  App.tsx                 # 상태 + localStorage 저장 + 레이아웃
 ```
 
 계산 공식과 제작 과정 스펙은 이 프로젝트를 만들 때 참고한 명세서 기준이며, 레시피(성공률/수수료 등)가 패치로 바뀌면 `src/constants/crafting.ts`만 수정하면 된다.

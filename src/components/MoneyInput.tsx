@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { formatManInputValue, formatWithCommas, parseManInput, sanitizeManInputText } from '../utils/mesosFormatter'
+import { NUMBER_INPUT_CLASS } from './inputStyles'
 
 interface MoneyInputProps {
   label: string
@@ -43,7 +44,7 @@ export function MoneyInput({ label, value, onChange, placeholder }: MoneyInputPr
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          className="w-full rounded-xl border-2 border-maple-brown/30 bg-white/95 py-3 pl-4 pr-10 text-right font-display text-xl text-maple-brown shadow-inner outline-none transition focus:border-maple-orange focus:ring-2 focus:ring-maple-orange/40"
+          className={NUMBER_INPUT_CLASS}
           value={text}
           onChange={handleChange}
           onFocus={() => setFocused(true)}

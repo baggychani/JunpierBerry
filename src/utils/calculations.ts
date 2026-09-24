@@ -137,6 +137,68 @@ export function calculateBatchProfit(
   return { seedCost, crystalCost, stoneCost, totalCost, grossRevenue, netRevenue, profit }
 }
 
+/** BatchResult의 모든 금액을 factor배로 스케일 (개당 = 1/6, 제작 N회 = N) */
+export function scaleBatchResult(batch: BatchResult, factor: number): BatchResult {
+  return {
+    seedCost: batch.seedCost * factor,
+    crystalCost: batch.crystalCost * factor,
+    stoneCost: batch.stoneCost * factor,
+    totalCost: batch.totalCost * factor,
+    grossRevenue: batch.grossRevenue * factor,
+    netRevenue: batch.netRevenue * factor,
+    profit: batch.profit * factor,
+  }
+}
+
+export interface SeedPlanResult {
+  seeds: number
+  oilAttempts: number
+  seedsLeft: number
+  expectedOils: number
+  oilsLeft: number
+  batches: number
+  potions: number
+  crystalsNeeded: number
+  stonesNeeded: number
+  /** 실제로 제작이 확정된 분량(batches회)의 손익. 남는 씨앗/오일은 이월되므로 제외 */
+  totals: BatchResult
+}
+
+const FLOOR_EPSILON = 1e-9
+
+/**
+ * 보유 씨앗 개수로 만들 수 있는 오일 → 재획비와 예상 손익을 계산.
+ * 개수는 항상 정수이므로 모든 단계에서 내림한다.
+ * (예: 씨앗 2000개 → 오일 333회 시도(씨앗 2개 남음) → 예상 오일 299.7 → 299개
+ *  → 제작 59회 = 재획비 354개, 오일 4개 남음)
+ */
+export function calculateSeedPlan(
+  seeds: number,
+  seedPrice: number,
+  crystalPrice: number,
+  potionPrice: number,
+  oilSuccessRate: number = OIL_CRAFT_SUCCESS_RATE,
+): SeedPlanResult {
+  const safeSeeds = Math.max(0, Math.floor(seeds))
+  const oilAttempts = Math.floor(safeSeeds / SEEDS_PER_OIL_ATTEMPT)
+  const expectedOils = Math.floor(oilAttempts * oilSuccessRate + FLOOR_EPSILON)
+  const batches = Math.floor(expectedOils / OILS_PER_POTION_BATCH)
+  const batch = calculateBatchProfit(seedPrice, crystalPrice, potionPrice, oilSuccessRate)
+
+  return {
+    seeds: safeSeeds,
+    oilAttempts,
+    seedsLeft: safeSeeds - oilAttempts * SEEDS_PER_OIL_ATTEMPT,
+    expectedOils,
+    oilsLeft: expectedOils - batches * OILS_PER_POTION_BATCH,
+    batches,
+    potions: batches * POTIONS_PER_BATCH,
+    crystalsNeeded: batches * CRYSTALS_PER_POTION_BATCH,
+    stonesNeeded: batches * STONES_PER_POTION_BATCH,
+    totals: scaleBatchResult(batch, batches),
+  }
+}
+
 export type Verdict = 'profit' | 'loss' | 'breakeven'
 
 /** 결과가 이득/손해/손익분기 중 무엇인지 판정 (0에 아주 가까우면 breakeven) */

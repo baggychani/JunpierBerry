@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   formatMesos,
+  formatSigned,
   formatWithCommas,
   parseMesosInput,
   parseManInput,
@@ -12,6 +13,14 @@ describe('formatWithCommas', () => {
     expect(formatWithCommas(5229444)).toBe('5,229,444')
     expect(formatWithCommas(1000)).toBe('1,000')
     expect(formatWithCommas(0)).toBe('0')
+  })
+})
+
+describe('formatSigned', () => {
+  it('부호와 쉼표를 붙인다', () => {
+    expect(formatSigned(280_555.6)).toBe('+280,556')
+    expect(formatSigned(-20_098.4)).toBe('-20,098')
+    expect(formatSigned(0)).toBe('+0')
   })
 })
 
