@@ -1,42 +1,51 @@
 const EOK = 100_000_000 // 1억
 const MAN = 10_000 // 1만
 
+/** 반올림 결과가 -0이면 0으로 바꾼다 (-0은 toLocaleString에서 "-0"으로 찍힌다) */
+const roundInt = (value: number) => Math.round(value) || 0
+
 /** 1,234,567 형태의 천 단위 쉼표 문자열로 변환 (반올림된 정수 기준) */
 export function formatWithCommas(value: number): string {
-  const rounded = Math.round(value)
-  return rounded.toLocaleString('en-US')
+  return roundInt(value).toLocaleString('en-US')
 }
 
 /** 부호를 붙인 천 단위 쉼표 표기: +1,234 / -1,234 */
 export function formatSigned(value: number): string {
-  const rounded = Math.round(value)
+  const rounded = roundInt(value)
   return rounded >= 0 ? `+${formatWithCommas(rounded)}` : formatWithCommas(rounded)
+}
+
+/** 부호를 붙인 퍼센트 (소수 둘째 자리): +5.36% / -0.37% */
+export function formatSignedPercent(value: number): string {
+  const rounded = Math.round(value * 100) / 100 || 0
+  return `${rounded >= 0 ? '+' : ''}${rounded.toFixed(2)}%`
 }
 
 /**
  * 한국식 억/만 단위 축약 표시.
  * formatMesos(5800000) -> "580만"
+ * formatMesos(12345678) -> "1,234.6만"
  * formatMesos(123450000) -> "1억 2,345만"
  * formatMesos(9500) -> "9,500" (1만 미만은 그대로 표시)
  */
 export function formatMesos(value: number): string {
-  const sign = value < 0 ? '-' : ''
   const abs = Math.abs(value)
+  // 반올림한 뒤에 억/만 단위를 정해야 99,999,999가 "10000만"으로 찍히지 않는다
+  const tenthsOfMan = Math.round((abs / MAN) * 10)
 
-  if (abs >= EOK) {
-    const eok = Math.floor(abs / EOK)
-    const manRemainder = Math.round((abs % EOK) / MAN)
-    if (manRemainder === 0) return `${sign}${eok}억`
-    return `${sign}${eok}억 ${formatWithCommas(manRemainder)}만`
+  let body: string
+  if (tenthsOfMan >= (EOK / MAN) * 10) {
+    const totalMan = Math.round(abs / MAN)
+    const eok = Math.floor(totalMan / (EOK / MAN))
+    const man = totalMan % (EOK / MAN)
+    body = man === 0 ? `${eok}억` : `${eok}억 ${formatWithCommas(man)}만`
+  } else if (abs >= MAN) {
+    body = `${(tenthsOfMan / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}만`
+  } else {
+    body = formatWithCommas(abs)
   }
 
-  if (abs >= MAN) {
-    const manValue = Math.round((abs / MAN) * 10) / 10
-    const display = Number.isInteger(manValue) ? manValue.toString() : manValue.toFixed(1)
-    return `${sign}${display}만`
-  }
-
-  return `${sign}${formatWithCommas(abs)}`
+  return value < 0 && body !== '0' ? `-${body}` : body
 }
 
 /**

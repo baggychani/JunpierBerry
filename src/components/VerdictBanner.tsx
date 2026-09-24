@@ -1,6 +1,6 @@
 import shinchangsub from '../assets/shinchangsub.png'
 import type { Verdict } from '../utils/calculations'
-import { formatSigned } from '../utils/mesosFormatter'
+import { formatSigned, formatSignedPercent } from '../utils/mesosFormatter'
 
 /** 이 ROI(%) 이상으로 이득일 때만 배너에 신창섭을 연하게 띄운다 */
 const SHINCHANGSUB_ROI_THRESHOLD = 10
@@ -17,16 +17,17 @@ const VERDICT_STYLE: Record<Verdict, string> = {
   breakeven: 'verdict-banner verdict-breakeven text-maple-brown',
 }
 
+export type BannerAmount =
+  | { kind: 'profit'; profit: number; /** 기대이익의 기준 수량 ("개", "6개", "재획비 12개") */ unit: string }
+  | { kind: 'message'; text: string }
+
 interface VerdictBannerProps {
   verdict: Verdict
   roi: number
-  /** 배너에 보여줄 기대이익. 아직 계산할 수 없으면(씨앗 개수 미입력) null */
-  profit: number | null
-  /** 기대이익이 어느 수량 기준인지 ("개", "6개", "재획비 12개") */
-  unit: string
+  amount: BannerAmount
 }
 
-export function VerdictBanner({ verdict, roi, profit, unit }: VerdictBannerProps) {
+export function VerdictBanner({ verdict, roi, amount }: VerdictBannerProps) {
   const showShinchangsub = verdict === 'profit' && roi >= SHINCHANGSUB_ROI_THRESHOLD
 
   return (
@@ -43,18 +44,15 @@ export function VerdictBanner({ verdict, roi, profit, unit }: VerdictBannerProps
       )}
       <div className="relative flex flex-col items-center gap-1">
         <span className="font-display text-2xl tracking-wide">{VERDICT_TEXT[verdict]}</span>
-        {profit === null ? (
-          <span className="font-display text-2xl">씨앗 개수를 입력하세요</span>
+        {amount.kind === 'message' ? (
+          <span className="font-display text-2xl">{amount.text}</span>
         ) : (
           <span className="flex flex-wrap items-baseline justify-center gap-x-2 font-display">
-            <span className="text-3xl">{formatSigned(profit)} 메소</span>
-            <span className="text-xl">/ {unit}</span>
+            <span className="text-3xl">{formatSigned(amount.profit)} 메소</span>
+            <span className="text-xl">/ {amount.unit}</span>
           </span>
         )}
-        <span className="font-body text-sm opacity-90">
-          기대수익률 {roi >= 0 ? '+' : ''}
-          {roi.toFixed(2)}%
-        </span>
+        <span className="font-body text-sm opacity-90">기대수익률 {formatSignedPercent(roi)}</span>
       </div>
     </div>
   )

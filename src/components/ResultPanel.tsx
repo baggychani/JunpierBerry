@@ -13,7 +13,7 @@ import {
 import { formatWithCommas } from '../utils/mesosFormatter'
 import { BreakdownCard, type BreakdownTab } from './BreakdownCard'
 import { KeyStats } from './KeyStats'
-import { VerdictBanner } from './VerdictBanner'
+import { VerdictBanner, type BannerAmount } from './VerdictBanner'
 
 interface ResultPanelProps {
   inputs: CraftingInputs
@@ -26,20 +26,16 @@ interface ResultPanelProps {
 }
 
 /** 선택한 탭에 맞춰 상단 배너에 보여줄 기대이익과 기준 수량 */
-function bannerScope(
-  tab: BreakdownTab,
-  result: FullCalculationResult,
-  plan: SeedPlanResult | null,
-): { profit: number | null; unit: string } {
+function bannerAmount(tab: BreakdownTab, result: FullCalculationResult, plan: SeedPlanResult | null): BannerAmount {
   switch (tab) {
     case 'potion':
-      return { profit: result.perPotion.profit, unit: '개' }
+      return { kind: 'profit', profit: result.perPotion.profit, unit: '개' }
     case 'batch':
-      return { profit: result.batch.profit, unit: `${POTIONS_PER_BATCH}개` }
+      return { kind: 'profit', profit: result.batch.profit, unit: `${POTIONS_PER_BATCH}개` }
     case 'seeds':
-      return plan
-        ? { profit: plan.totals.profit, unit: `재획비 ${formatWithCommas(plan.potions)}개` }
-        : { profit: null, unit: '' }
+      if (!plan) return { kind: 'message', text: '씨앗 개수를 입력하세요' }
+      if (plan.batches === 0) return { kind: 'message', text: '씨앗이 부족해서 제작 불가' }
+      return { kind: 'profit', profit: plan.totals.profit, unit: `재획비 ${formatWithCommas(plan.potions)}개` }
   }
 }
 
@@ -53,14 +49,14 @@ export function ResultPanel({
   onSeedCountChange,
 }: ResultPanelProps) {
   const isPessimistic = oilSuccessRate < OIL_CRAFT_SUCCESS_RATE
-  const plan = seedCount
-    ? calculateSeedPlan(seedCount, inputs.seedPrice, inputs.crystalPrice, inputs.potionPrice, oilSuccessRate)
-    : null
-  const { profit, unit } = bannerScope(tab, result, plan)
+  const plan =
+    seedCount === null
+      ? null
+      : calculateSeedPlan(seedCount, inputs.seedPrice, inputs.crystalPrice, inputs.potionPrice, oilSuccessRate)
 
   return (
     <div className="flex flex-col gap-5">
-      <VerdictBanner verdict={result.verdict} roi={result.perPotion.roi} profit={profit} unit={unit} />
+      <VerdictBanner verdict={result.verdict} roi={result.perPotion.roi} amount={bannerAmount(tab, result, plan)} />
       <KeyStats inputs={inputs} result={result} />
       <BreakdownCard
         tab={tab}

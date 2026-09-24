@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   formatMesos,
   formatSigned,
+  formatSignedPercent,
   formatWithCommas,
   parseMesosInput,
   parseManInput,
@@ -21,6 +22,23 @@ describe('formatSigned', () => {
     expect(formatSigned(280_555.6)).toBe('+280,556')
     expect(formatSigned(-20_098.4)).toBe('-20,098')
     expect(formatSigned(0)).toBe('+0')
+  })
+
+  it('반올림하면 0이 되는 음수는 "+-0"이 아니라 "+0"', () => {
+    expect(formatSigned(-0.3)).toBe('+0')
+    expect(formatWithCommas(-0.3)).toBe('0')
+  })
+})
+
+describe('formatSignedPercent', () => {
+  it('부호를 붙여 소수 둘째 자리까지 표시한다', () => {
+    expect(formatSignedPercent(5.365)).toBe('+5.37%')
+    expect(formatSignedPercent(-0.3649)).toBe('-0.36%')
+    expect(formatSignedPercent(10440.981)).toBe('+10440.98%')
+  })
+
+  it('0에 아주 가까운 음수는 "-0.00%"가 아니라 "+0.00%"', () => {
+    expect(formatSignedPercent(-0.001)).toBe('+0.00%')
   })
 })
 
@@ -43,6 +61,21 @@ describe('formatMesos', () => {
 
   it('음수도 부호를 유지한다', () => {
     expect(formatMesos(-120_000)).toBe('-12만')
+    expect(formatMesos(-150_000_000)).toBe('-1억 5,000만')
+  })
+
+  it('반올림하면 0이 되는 음수는 "-0"이 아니라 "0"', () => {
+    expect(formatMesos(-0.3)).toBe('0')
+  })
+
+  it('1,000만 이상은 만 단위에도 쉼표를 붙인다', () => {
+    expect(formatMesos(12_345_678)).toBe('1,234.6만')
+  })
+
+  it('반올림으로 억 단위가 올라가는 경계값을 올바르게 처리한다', () => {
+    expect(formatMesos(99_999_999)).toBe('1억')
+    expect(formatMesos(199_999_999)).toBe('2억')
+    expect(formatMesos(99_995_000)).toBe('9,999.5만')
   })
 })
 

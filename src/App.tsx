@@ -23,7 +23,8 @@ const DEFAULT_STATE: StoredState = {
   seedCount: null,
 }
 
-const numberOr = (value: unknown, fallback: number | null) => (typeof value === 'number' ? value : fallback)
+const numberOr = (value: unknown, fallback: number | null) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback
 
 function loadStoredState(): StoredState {
   try {
