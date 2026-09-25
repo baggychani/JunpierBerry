@@ -49,22 +49,24 @@ describe('quantile', () => {
 })
 
 describe('analyzeLuck', () => {
-  it('실제 사례: 손익분기 오일 210개, 이득 볼 확률 약 99.81%', () => {
+  it('실제 사례: 손익분기 오일 207개, 이득 볼 확률 약 99.97% (남는 오일은 오일 원가로 이월)', () => {
     const luck = analyzeLuck(ATTEMPTS, 0.9, PRICES)
-    expect(luck.breakEvenOils).toBe(210)
-    expect(luck.profitProbability).toBeCloseTo(0.998095, 5)
+    expect(luck.breakEvenOils).toBe(207)
+    expect(luck.profitProbability).toBeCloseTo(0.999709, 5)
     expect(luck.chartFrom).toBe(208)
     expect(luck.chartTo).toBe(237)
     expect(luck.allSuccessLog10).toBeCloseTo(Math.log10(4.04e-12), 2)
   })
 
-  it('운별 결과는 오일 → 재획비(5개당 6개) → 순이익으로 이어지고 남는 오일은 0원', () => {
+  it('운별 결과는 오일 → 재획비(5개당 6개) → 순이익으로 이어지고 남는 오일은 오일 원가로 이월', () => {
     const luck = analyzeLuck(ATTEMPTS, 0.9, PRICES)
     const median = luck.rows.find((r) => r.key === 'median')!.outcome
     expect(median.oils).toBe(224)
     expect(median.potions).toBe(264)
-    // 44회 제작 × (548만×6×0.95 − 결정 2개 − 현자의 돌) − 씨앗 1494개
-    expect(median.profit).toBeCloseTo(44 * (5_480_000 * 6 * 0.95 - 500_000 - 5_000) - 1494 * 850_000, 2)
+    // 44회 제작 × (548만×6×0.95 − 결정 2개 − 현자의 돌) − 씨앗 1494개 + 남는 오일 4개 × (85만×6÷0.9)
+    const oilCost = (850_000 * 6) / 0.9
+    expect(median.profit).toBeCloseTo(44 * (5_480_000 * 6 * 0.95 - 500_000 - 5_000) - 1494 * 850_000 + 4 * oilCost, 2)
+    expect(median.profit).toBeCloseTo(104_930_666.67, 1)
 
     const bottom1 = luck.rows.find((r) => r.key === 'bottom1')!.outcome
     expect(bottom1.oils).toBe(213)
@@ -79,10 +81,10 @@ describe('analyzeLuck', () => {
     expect(outcome.profit).toBeCloseTo(plan.totals.profit, 4)
   })
 
-  it('억까 모드(85%)면 이득 볼 확률이 약 65.5%로 떨어진다', () => {
+  it('억까 모드(85%)면 이득 볼 확률이 약 82.1%로 떨어진다', () => {
     const luck = analyzeLuck(ATTEMPTS, 0.85, PRICES)
-    expect(luck.breakEvenOils).toBe(210)
-    expect(luck.profitProbability).toBeCloseTo(0.655101, 5)
+    expect(luck.breakEvenOils).toBe(207)
+    expect(luck.profitProbability).toBeCloseTo(0.820643, 5)
   })
 
   it('전부 성공해도 손해면 손익분기는 null, 이득 확률 0', () => {

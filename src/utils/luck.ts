@@ -1,4 +1,4 @@
-import { calculateOilOutcome, type CraftingInputs, type OilOutcome } from './calculations'
+import { calculateOilOutcome, calculateOilProfit, type CraftingInputs, type OilOutcome } from './calculations'
 
 export interface BinomialDistribution {
   /** probs[i] = P(X = start + i). 확률이 사실상 0인 양쪽 꼬리는 잘라낸다 */
@@ -86,22 +86,20 @@ export const MAX_LUCK_ATTEMPTS = 10_000_000
 
 export function analyzeLuck(attempts: number, successRate: number, inputs: CraftingInputs): LuckAnalysis {
   const dist = binomialDistribution(attempts, successRate)
-  const outcomeFor = (oils: number) =>
-    calculateOilOutcome(oils, attempts, inputs.seedPrice, inputs.crystalPrice, inputs.potionPrice)
+  const outcomeFor = (oils: number) => calculateOilOutcome(oils, attempts, inputs, successRate)
+  const profitAt = (oils: number) => calculateOilProfit(oils, attempts, inputs, successRate)
 
   let profitProbability = 0
   dist.probs.forEach((prob, i) => {
-    if (outcomeFor(dist.start + i).profit >= 0) profitProbability += prob
+    if (profitAt(dist.start + i) >= 0) profitProbability += prob
   })
 
   let breakEvenOils: number | null = null
-  for (let oils = 0; oils <= attempts; oils += 1) {
-    if (outcomeFor(oils).profit >= 0) {
+  for (let oils = 0; oils <= attempts; oils++) {
+    if (profitAt(oils) >= 0) {
       breakEvenOils = oils
       break
     }
-    // 재획비는 오일 5개 단위로만 늘어나므로 다음 배치 경계로 건너뛴다
-    oils = Math.floor(oils / 5) * 5 + 4
   }
 
   return {

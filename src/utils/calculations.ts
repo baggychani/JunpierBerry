@@ -150,19 +150,29 @@ export function scaleBatchResult(batch: BatchResult, factor: number): BatchResul
   }
 }
 
+/**
+ * 남는 오일 1개를 이월할 때 쳐주는 값 = 오일 1개를 만드는 데 드는 기대 씨앗값 (씨앗값 × 6 ÷ 성공률).
+ * 남는 오일은 다음 제작에 쓰이므로 이득도 손해도 아닌 재고로 본다.
+ */
+export function calculateOilUnitCost(seedPrice: number, oilSuccessRate: number = OIL_CRAFT_SUCCESS_RATE): number {
+  return seedPrice * calculateExpectedSeedsPerOil(oilSuccessRate)
+}
+
 export interface SeedPlanResult {
   seeds: number
   oilAttempts: number
   seedsLeft: number
   expectedOils: number
   oilsLeft: number
+  /** 남는 오일의 이월 가치 (오일 원가 × 개수) */
+  oilCarryValue: number
   batches: number
   potions: number
   crystalsNeeded: number
   stonesNeeded: number
   /**
-   * 예상 오일 개수대로 나왔을 때의 손익. 시도에 쓴 씨앗은 전부 원가(남는 오일을 만든 씨앗 포함),
-   * 매출은 이번에 만든 재획비만 (남는 오일은 0원). 시도하지 않고 남은 씨앗(6개 미만)은 원가에서 뺀다.
+   * 예상 오일 개수대로 나왔을 때의 손익. 씨앗 원가는 시도에 쓴 씨앗에서 남는 오일의 이월 가치를 뺀 값,
+   * 매출은 이번에 만든 재획비. 시도하지 않고 남은 씨앗(6개 미만)은 원가에서 뺀다.
    */
   totals: BatchResult
 }
@@ -187,8 +197,10 @@ export function calculateSeedPlan(
   const expectedOils = Math.floor(oilAttempts * oilSuccessRate + FLOOR_EPSILON)
   const batches = Math.floor(expectedOils / OILS_PER_POTION_BATCH)
   const potions = batches * POTIONS_PER_BATCH
+  const oilsLeft = expectedOils - batches * OILS_PER_POTION_BATCH
+  const oilCarryValue = oilsLeft * calculateOilUnitCost(seedPrice, oilSuccessRate)
 
-  const seedCost = oilAttempts * SEEDS_PER_OIL_ATTEMPT * seedPrice
+  const seedCost = oilAttempts * SEEDS_PER_OIL_ATTEMPT * seedPrice - oilCarryValue
   const crystalCost = batches * CRYSTALS_PER_POTION_BATCH * crystalPrice
   const stoneCost = batches * STONES_PER_POTION_BATCH * PHILOSOPHER_STONE_PRICE
   const totalCost = seedCost + crystalCost + stoneCost
@@ -200,7 +212,8 @@ export function calculateSeedPlan(
     oilAttempts,
     seedsLeft: safeSeeds - oilAttempts * SEEDS_PER_OIL_ATTEMPT,
     expectedOils,
-    oilsLeft: expectedOils - batches * OILS_PER_POTION_BATCH,
+    oilsLeft,
+    oilCarryValue,
     batches,
     potions,
     crystalsNeeded: batches * CRYSTALS_PER_POTION_BATCH,
@@ -221,30 +234,40 @@ export interface OilOutcome {
   oils: number
   batches: number
   potions: number
-  /** 시도에 쓴 씨앗 전부를 원가로 잡고, 이번에 만든 재획비만 매출로 친 순이익 (남는 오일은 0원) */
+  /** 시도에 쓴 씨앗을 원가로, 이번에 만든 재획비를 매출로, 남는 오일은 오일 원가로 이월해서 친 순이익 */
   profit: number
+}
+
+/** 오일 시도 oilAttempts회를 해서 실제로 오일이 oils개 나왔을 때의 순이익 (분포 계산에서 반복 호출하므로 숫자만 돌려준다) */
+export function calculateOilProfit(
+  oils: number,
+  oilAttempts: number,
+  inputs: CraftingInputs,
+  oilSuccessRate: number = OIL_CRAFT_SUCCESS_RATE,
+): number {
+  const batches = Math.floor(oils / OILS_PER_POTION_BATCH)
+  const oilsLeft = oils - batches * OILS_PER_POTION_BATCH
+  const netPerBatch =
+    inputs.potionPrice * POTIONS_PER_BATCH * AUCTION_NET_RATE -
+    inputs.crystalPrice * CRYSTALS_PER_POTION_BATCH -
+    PHILOSOPHER_STONE_PRICE * STONES_PER_POTION_BATCH
+  const seedCost = oilAttempts * SEEDS_PER_OIL_ATTEMPT * inputs.seedPrice
+  return batches * netPerBatch - seedCost + oilsLeft * calculateOilUnitCost(inputs.seedPrice, oilSuccessRate)
 }
 
 /** 오일 시도 oilAttempts회를 해서 실제로 오일이 oils개 나왔을 때의 결과 */
 export function calculateOilOutcome(
   oils: number,
   oilAttempts: number,
-  seedPrice: number,
-  crystalPrice: number,
-  potionPrice: number,
+  inputs: CraftingInputs,
+  oilSuccessRate: number = OIL_CRAFT_SUCCESS_RATE,
 ): OilOutcome {
   const batches = Math.floor(oils / OILS_PER_POTION_BATCH)
-  const netPerBatch =
-    potionPrice * POTIONS_PER_BATCH * AUCTION_NET_RATE -
-    crystalPrice * CRYSTALS_PER_POTION_BATCH -
-    PHILOSOPHER_STONE_PRICE * STONES_PER_POTION_BATCH
-  const seedCost = oilAttempts * SEEDS_PER_OIL_ATTEMPT * seedPrice
-
   return {
     oils,
     batches,
     potions: batches * POTIONS_PER_BATCH,
-    profit: batches * netPerBatch - seedCost,
+    profit: calculateOilProfit(oils, oilAttempts, inputs, oilSuccessRate),
   }
 }
 

@@ -201,19 +201,28 @@ describe('calculateSeedPlan', () => {
     expect(result.stonesNeeded).toBe(59)
   })
 
-  it('시도에 쓴 씨앗은 전부 원가, 남는 오일은 0원, 시도 안 한 씨앗은 원가에서 제외', () => {
+  it('남는 오일은 오일 원가(씨앗값×6÷성공률)로 이월, 시도 안 한 씨앗은 원가에서 제외', () => {
     // 씨앗 100개(90%): 시도 16회(씨앗 96개) → 예상 오일 14개 → 제작 2회, 씨앗 4개/오일 4개 남음
     const result = plan(100)
+    const oilCost = (SEED_PRICE * 6) / 0.9
 
     expect(result.seedsLeft).toBe(4)
     expect(result.expectedOils).toBe(14)
     expect(result.batches).toBe(2)
     expect(result.oilsLeft).toBe(4)
-    expect(result.totals.seedCost).toBe(96 * SEED_PRICE)
+    expect(result.oilCarryValue).toBeCloseTo(4 * oilCost, 4)
+    expect(result.totals.seedCost).toBeCloseTo(96 * SEED_PRICE - 4 * oilCost, 4)
+    expect(Math.round(result.totals.seedCost)).toBe(63_786_667)
     expect(result.totals.crystalCost).toBe(4 * CRYSTAL_PRICE)
     expect(result.totals.stoneCost).toBe(2 * 5_000)
     expect(result.totals.grossRevenue).toBe(12 * POTION_PRICE)
-    expect(result.totals.profit).toBeCloseTo(12 * POTION_PRICE * 0.95 - 96 * SEED_PRICE - 4 * CRYSTAL_PRICE - 10_000, 4)
+  })
+
+  it('씨앗 60개(85만/30만/550만)는 오일 4개가 남아도 이월 덕분에 이득 (+241만)', () => {
+    const result = calculateSeedPlan(60, 850_000, 300_000, 5_500_000)
+    expect(result.batches).toBe(1)
+    expect(result.oilsLeft).toBe(4)
+    expect(Math.round(result.totals.profit)).toBe(2_411_667)
   })
 
   it('0개, 음수, 소수 입력도 안전하게 처리한다', () => {
