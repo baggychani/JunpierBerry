@@ -31,22 +31,18 @@ export function formatProbability(prob: number): string {
   return `${(Math.round(percent * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 })}%`
 }
 
-const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
-
-/** 아주 작은 확률을 log10 값으로 받아 "약 4×10⁻¹²" 형태로 표시 (확률 자체로는 0으로 뭉개지는 경우용) */
-export function formatTinyProbability(log10: number): string {
-  if (log10 > -4) return formatProbability(10 ** log10)
+/**
+ * 아주 작은 확률(log10 값)을 과학적 표기의 가수·지수로 나눈다: log10(4.04e-12) -> { mantissa: 4, exponent: -12 }.
+ * 확률 자체로는 0으로 뭉개지므로 로그로 받는다. 위첨자 문자(⁻¹²)는 쓰지 않는다 — 메이플스토리 서체에 없는 글리프라서.
+ */
+export function scientificParts(log10: number): { mantissa: number; exponent: number } {
   let exponent = Math.floor(log10)
   let mantissa = Math.round(10 ** (log10 - exponent))
   if (mantissa === 10) {
     mantissa = 1
     exponent += 1
   }
-  const superscript = String(-exponent)
-    .split('')
-    .map((d) => SUPERSCRIPT_DIGITS[Number(d)])
-    .join('')
-  return `약 ${mantissa}×10⁻${superscript}`
+  return { mantissa, exponent }
 }
 
 /**

@@ -8,8 +8,14 @@ import { calculateAll, calculateSeedPlan } from './utils/calculations'
 
 const STORAGE_KEY = 'juniperberry-expert:last-prices'
 
-/** 시세 입력 | 결과 2단 그리드. 푸터도 같은 틀을 써서 결과 열 기준으로 가운데 정렬한다 */
-const TWO_COLUMN_GRID = 'grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]'
+/**
+ * 페이지 격자. 헤더·본문·푸터가 같은 틀을 써서 결과 열 기준으로 정렬된다.
+ * - lg: 시세 입력 | 결과
+ * - 1440px~: 시세 입력 | 결과 | 운빨 분포. 양옆 열 너비가 같아서 결과 열이 화면 정중앙에 온다.
+ *   운빨 열은 비어 있어도 자리를 차지하므로, 분포 패널이 떠도 다른 카드는 움직이지 않는다.
+ */
+const PAGE_GRID =
+  'grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)] min-[1440px]:grid-cols-[22rem_40rem_22rem] min-[1440px]:justify-center'
 
 
 interface StoredState {
@@ -79,15 +85,15 @@ export default function App() {
   const patch = (partial: Partial<StoredState>) => setState((s) => ({ ...s, ...partial }))
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 py-8 sm:py-12 lg:max-w-5xl">
-      <header className="text-center">
-        <p className="font-body text-sm text-maple-brown/70">쥬니퍼베리 씨앗 → 소형 재물 획득의 비약</p>
-        <h1 className="font-display text-3xl text-maple-brown drop-shadow-sm sm:text-4xl">
-          재획비 제작 수익 계산기
-        </h1>
+    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 py-8 sm:py-12 lg:max-w-5xl min-[1440px]:max-w-none">
+      <header className={PAGE_GRID}>
+        <div className="text-center lg:col-span-2 min-[1440px]:col-span-1 min-[1440px]:col-start-2">
+          <p className="font-body text-sm text-maple-brown/70">쥬니퍼베리 씨앗 → 소형 재물 획득의 비약</p>
+          <h1 className="font-display text-3xl text-maple-brown drop-shadow-sm sm:text-4xl">재획비 제작 수익 계산기</h1>
+        </div>
       </header>
 
-      <main className={`relative mt-6 ${TWO_COLUMN_GRID} lg:items-start`}>
+      <main className={`mt-6 ${PAGE_GRID} lg:items-start`}>
         <PricePanel
           className="lg:sticky lg:top-6"
           prices={{ seedPrice, crystalPrice, potionPrice }}
@@ -107,26 +113,25 @@ export default function App() {
             seedCount={seedCount}
             onSeedCountChange={(value) => patch({ seedCount: value })}
           >
-            {luckPanel && <div className="min-[1660px]:hidden">{luckPanel}</div>}
+            {luckPanel && <div className="min-[1440px]:hidden">{luckPanel}</div>}
           </ResultPanel>
         ) : (
           <div className="maple-panel px-6 py-10 text-center font-body text-maple-brown/70">가격을 입력하세요</div>
         )}
 
         {luckPanel && (
-          // 넓은 화면(본문 992px 옆 여백에 18rem 이상 남는 1660px~)에서는 결과 열 오른쪽 바깥에 띄운다.
-          // 그리드 흐름 밖(absolute)이라 이 패널이 생기거나 사라져도 기존 카드들의 가로 위치는 그대로다.
-          // 표시 여부는 CSS 미디어쿼리로 정해서 창 크기가 바뀌어도 JS 이벤트 없이 바로 따라간다.
-          <aside className="absolute inset-y-0 left-[calc(100%_+_1.25rem)] hidden w-[min(24rem,calc(50vw_-_50%_-_2.5rem))] min-[1660px]:block">
-            <div className="sticky top-6">{luckPanel}</div>
-          </aside>
+          // 3열 화면에서는 오른쪽 열에, 그보다 좁으면 결과 열 안(손익 상세 아래)에 보인다
+          <aside className="hidden min-[1440px]:sticky min-[1440px]:top-6 min-[1440px]:block">{luckPanel}</aside>
         )}
       </main>
 
-      <footer className={`mt-auto pb-2 pt-8 ${TWO_COLUMN_GRID}`}>
-        <p className="text-center font-body text-[11px] text-maple-brown/50 lg:col-start-2">
-          © {new Date().getFullYear()} 호엥지기 · 엘리시움
-        </p>
+      <footer className={`mt-auto pb-2 pt-8 ${PAGE_GRID}`}>
+        <div className="flex flex-col items-center gap-0.5 text-center font-body text-[11px] text-maple-brown/50 lg:col-start-2">
+          <p>© {new Date().getFullYear()} 호엥지기 · 엘리시움</p>
+          <a href="MAPLESTORY_FONT_LICENSE.txt" className="hover:underline">
+            메이플스토리 서체 © 넥슨코리아
+          </a>
+        </div>
       </footer>
     </div>
   )

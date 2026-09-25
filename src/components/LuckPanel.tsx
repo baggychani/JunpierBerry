@@ -1,8 +1,17 @@
 import { useMemo } from 'react'
 import type { CraftingInputs, SeedPlanResult } from '../utils/calculations'
 import { analyzeLuck, MAX_LUCK_ATTEMPTS } from '../utils/luck'
-import { formatMesos, formatProbability, formatTinyProbability, formatWithCommas } from '../utils/mesosFormatter'
+import { formatMesos, formatProbability, formatWithCommas, scientificParts } from '../utils/mesosFormatter'
 import { OilDistributionChart } from './OilDistributionChart'
+
+function TinyProbability({ log10 }: { log10: number }) {
+  const { mantissa, exponent } = scientificParts(log10)
+  return (
+    <span className="whitespace-nowrap">
+      {mantissa}×10<sup className="text-[0.8em]">{exponent}</sup>
+    </span>
+  )
+}
 
 const signedMesos = (value: number) => `${Math.round(value) > 0 ? '+' : ''}${formatMesos(value)}`
 
@@ -66,9 +75,6 @@ export function LuckPanel({ plan, inputs, oilSuccessRate }: LuckPanelProps) {
 
           <div>
             <table className="w-full border-collapse font-body text-sm text-maple-brown">
-              <caption className="pb-1 text-left text-[11px] text-maple-brown/60">
-                100명이 같은 씨앗으로 돌리면: 상위 1% ≈ 1등 · 상위 10% ≈ 10등 · 중간 ≈ 50등
-              </caption>
               <thead>
                 <tr className="border-b border-maple-brown/20 text-[11px] text-maple-brown/60">
                   <th scope="col" className="py-1 text-left font-medium">운</th>
@@ -94,14 +100,16 @@ export function LuckPanel({ plan, inputs, oilSuccessRate }: LuckPanelProps) {
             </table>
           </div>
 
-          <ul className="flex flex-col gap-0.5 font-body text-[11px] text-maple-brown/55">
-            <li>
-              {allSuccessIsRare
-                ? `최대는 전부 성공한 ${formatWithCommas(attempts)}개지만, 확률이 ${formatTinyProbability(luck.allSuccessLog10)}라 사실상 불가능해요.`
-                : `전부 성공해서 ${formatWithCommas(attempts)}개가 나올 확률은 ${formatTinyProbability(luck.allSuccessLog10)}예요.`}
-            </li>
-            <li>시도에 쓴 씨앗은 전부 원가로, 남는 오일은 0원으로 계산했어요.</li>
-          </ul>
+          <p className="font-body text-[11px] text-maple-brown/55">
+            {allSuccessIsRare ? (
+              <>
+                최대는 전부 성공한 {formatWithCommas(attempts)}개지만, 확률이 약{' '}
+                <TinyProbability log10={luck.allSuccessLog10} />라 사실상 불가능해요.
+              </>
+            ) : (
+              `전부 성공해서 ${formatWithCommas(attempts)}개가 나올 확률은 ${formatProbability(10 ** luck.allSuccessLog10)}예요.`
+            )}
+          </p>
         </>
       )}
     </section>

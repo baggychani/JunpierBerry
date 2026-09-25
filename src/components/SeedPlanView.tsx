@@ -1,4 +1,4 @@
-import { OILS_PER_POTION_BATCH, POTIONS_PER_BATCH, SEEDS_PER_OIL_ATTEMPT } from '../constants/crafting'
+import { OILS_PER_POTION_BATCH, SEEDS_PER_OIL_ATTEMPT } from '../constants/crafting'
 import type { SeedPlanResult } from '../utils/calculations'
 import { formatWithCommas } from '../utils/mesosFormatter'
 import { BreakdownRows } from './BreakdownRows'
@@ -60,10 +60,6 @@ export function SeedPlanView({ plan, oilSuccessRate, seedCount, onSeedCountChang
   return (
     <div className="flex flex-col gap-3">
       <CountInput label="보유 씨앗" unit="개" value={seedCount} onChange={onSeedCountChange} placeholder="예: 300" />
-      <p className="text-right font-body text-[11px] text-maple-brown/50">
-        씨앗 {SEEDS_PER_OIL_ATTEMPT}개당 오일 1회 시도 (성공률 {ratePercent}%) · 오일 {OILS_PER_POTION_BATCH}개당 재획비{' '}
-        {POTIONS_PER_BATCH}개
-      </p>
 
       {plan && (
         <>
@@ -90,7 +86,7 @@ export function SeedPlanView({ plan, oilSuccessRate, seedCount, onSeedCountChang
                 value={`최상급 결정 ${formatWithCommas(plan.crystalsNeeded)}개 · 현자의 돌 ${formatWithCommas(plan.stonesNeeded)}개`}
               />
             )}
-            {leftover && <StatRow label="남는 재료 (이월)" value={leftover} />}
+            {leftover && <StatRow label="남는 재료" value={leftover} />}
             {plan.batches > 0 ? (
               <BreakdownRows data={plan.totals} />
             ) : (
@@ -99,12 +95,6 @@ export function SeedPlanView({ plan, oilSuccessRate, seedCount, onSeedCountChang
               </p>
             )}
           </div>
-
-          {plan.batches > 0 && (
-            <p className="text-center font-body text-[11px] text-maple-brown/50">
-              시도에 쓴 씨앗은 전부 원가로, 남는 오일은 0원으로 계산했어요.
-            </p>
-          )}
         </>
       )}
     </div>

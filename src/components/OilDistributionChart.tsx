@@ -250,9 +250,8 @@ export function OilDistributionChart({ luck }: { luck: LuckAnalysis }) {
         )}
         <span className="flex items-center gap-1">
           <span className="inline-block h-2.5 w-4 rounded-sm bg-maple-brown/10" />
-          가운데 80% (하위 10% ~ 상위 10%)
+          가운데 80%
         </span>
-        <span>· 가로축: 오일 개수</span>
       </div>
     </div>
   )

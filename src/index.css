@@ -1,4 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+/*
+ * 메이플스토리 서체 (넥슨 제공, 수정 금지 조건이라 받은 TTF 그대로 사용)
+ * - 본문(Maplestory): 보통~중간 굵기는 Light, 600 이상(font-semibold/bold)은 Bold
+ * - 제목·큰 숫자(Maplestory Display): 항상 Bold. 같은 파일이라 한 번만 내려받는다
+ */
+@font-face {
+  font-family: 'Maplestory';
+  src: url('./assets/fonts/Maplestory Light.ttf') format('truetype');
+  font-weight: 100 599;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Maplestory';
+  src: url('./assets/fonts/Maplestory Bold.ttf') format('truetype');
+  font-weight: 600 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Maplestory Display';
+  src: url('./assets/fonts/Maplestory Bold.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -6,6 +30,8 @@
 
 :root {
   color-scheme: light;
+  /* 내용 길이에 따라 세로 스크롤바가 생겼다 없어져도 가운데 정렬이 흔들리지 않게 자리를 항상 비워둔다 */
+  scrollbar-gutter: stable;
 }
 
 html,
@@ -16,7 +42,7 @@ body,
 
 body {
   margin: 0;
-  font-family: 'Noto Sans KR', sans-serif;
+  font-family: theme('fontFamily.body');
   word-break: keep-all;
   overflow-wrap: break-word;
   background: radial-gradient(circle at top, #bfe8ff 0%, #8fd3f4 40%, #6dbf6d 100%);

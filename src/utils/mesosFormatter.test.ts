@@ -4,7 +4,7 @@ import {
   formatProbability,
   formatSigned,
   formatSignedPercent,
-  formatTinyProbability,
+  scientificParts,
   formatWithCommas,
   parseMesosInput,
   parseManInput,
@@ -47,14 +47,11 @@ describe('formatProbability', () => {
   })
 })
 
-describe('formatTinyProbability', () => {
-  it('아주 작은 확률을 과학적 표기로 보여준다', () => {
-    expect(formatTinyProbability(Math.log10(4.04e-12))).toBe('약 4×10⁻¹²')
-    expect(formatTinyProbability(Math.log10(9.7e-8))).toBe('약 1×10⁻⁷')
-  })
-
-  it('충분히 큰 확률은 퍼센트로 보여준다', () => {
-    expect(formatTinyProbability(Math.log10(0.25))).toBe('25%')
+describe('scientificParts', () => {
+  it('아주 작은 확률을 가수와 지수로 나눈다', () => {
+    expect(scientificParts(Math.log10(4.04e-12))).toEqual({ mantissa: 4, exponent: -12 })
+    expect(scientificParts(Math.log10(9.7e-8))).toEqual({ mantissa: 1, exponent: -7 })
+    expect(scientificParts(249 * Math.log10(0.9))).toEqual({ mantissa: 4, exponent: -12 })
   })
 })
 

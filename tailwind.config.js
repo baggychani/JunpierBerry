@@ -4,8 +4,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['"Black Han Sans"', 'sans-serif'],
-        body: ['"Noto Sans KR"', 'sans-serif'],
+        display: ['"Maplestory Display"', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif'],
+        body: ['Maplestory', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif'],
       },
       colors: {
         maple: {
