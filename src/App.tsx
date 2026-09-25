@@ -27,11 +27,11 @@ interface StoredState {
 }
 
 const DEFAULT_STATE: StoredState = {
-  seedPrice: 920_000,
-  crystalPrice: 350_000,
-  potionPrice: 5_800_000,
+  seedPrice: 850_000,
+  crystalPrice: 300_000,
+  potionPrice: 5_500_000,
   pessimisticMode: false,
-  seedCount: null,
+  seedCount: 500,
 }
 
 const numberOr = (value: unknown, fallback: number | null) =>
@@ -47,7 +47,7 @@ function loadStoredState(): StoredState {
       crystalPrice: numberOr(parsed.crystalPrice, DEFAULT_STATE.crystalPrice),
       potionPrice: numberOr(parsed.potionPrice, DEFAULT_STATE.potionPrice),
       pessimisticMode: parsed.pessimisticMode === true,
-      seedCount: numberOr(parsed.seedCount, null),
+      seedCount: numberOr(parsed.seedCount, DEFAULT_STATE.seedCount),
     }
   } catch {
     return DEFAULT_STATE
@@ -127,7 +127,7 @@ export default function App() {
 
       <footer className={`mt-auto pb-2 pt-8 ${PAGE_GRID}`}>
         <div className="flex flex-col items-center gap-0.5 text-center font-body text-[11px] text-maple-brown/50 lg:col-start-2">
-          <p>© {new Date().getFullYear()} 호엥지기 · 엘리시움</p>
+          <p>© {new Date().getFullYear()} 호엥지기(엘리시움)</p>
           <a href="MAPLESTORY_FONT_LICENSE.txt" className="hover:underline">
             메이플스토리 서체 © 넥슨코리아
           </a>

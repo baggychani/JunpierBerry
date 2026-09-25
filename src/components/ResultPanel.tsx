@@ -5,7 +5,13 @@ import {
   POTIONS_PER_BATCH,
 } from '../constants/crafting'
 import type { ReactNode } from 'react'
-import type { CraftingInputs, FullCalculationResult, SeedPlanResult } from '../utils/calculations'
+import {
+  judgeVerdict,
+  type CraftingInputs,
+  type FullCalculationResult,
+  type SeedPlanResult,
+  type Verdict,
+} from '../utils/calculations'
 import { formatWithCommas } from '../utils/mesosFormatter'
 import { BreakdownCard, type BreakdownTab } from './BreakdownCard'
 import { KeyStats } from './KeyStats'
@@ -24,17 +30,33 @@ interface ResultPanelProps {
   children?: ReactNode
 }
 
-/** 선택한 탭에 맞춰 상단 배너에 보여줄 기대이익과 기준 수량 */
-function bannerAmount(tab: BreakdownTab, result: FullCalculationResult, plan: SeedPlanResult | null): BannerAmount {
+interface BannerContent {
+  verdict: Verdict
+  roi: number
+  amount: BannerAmount
+}
+
+/**
+ * 선택한 탭에 맞춰 상단 배너 내용을 정한다.
+ * 개당/6개는 기대값 기준이라 판정·수익률이 같고, 내 씨앗은 남는 오일이 0원이라 실제 수량 기준으로 다시 판정한다.
+ */
+function bannerContent(tab: BreakdownTab, result: FullCalculationResult, plan: SeedPlanResult | null): BannerContent {
+  const expected = { verdict: result.verdict, roi: result.perPotion.roi }
   switch (tab) {
     case 'potion':
-      return { kind: 'profit', profit: result.perPotion.profit, unit: '개' }
+      return { ...expected, amount: { kind: 'profit', profit: result.perPotion.profit, unit: '개' } }
     case 'batch':
-      return { kind: 'profit', profit: result.batch.profit, unit: `${POTIONS_PER_BATCH}개` }
-    case 'seeds':
-      if (!plan) return { kind: 'message', text: '씨앗 개수를 입력하세요' }
-      if (plan.batches === 0) return { kind: 'message', text: '씨앗이 부족해서 제작 불가' }
-      return { kind: 'profit', profit: plan.totals.profit, unit: `재획비 ${formatWithCommas(plan.potions)}개` }
+      return { ...expected, amount: { kind: 'profit', profit: result.batch.profit, unit: `${POTIONS_PER_BATCH}개` } }
+    case 'seeds': {
+      if (!plan) return { ...expected, amount: { kind: 'message', text: '씨앗 개수를 입력하세요' } }
+      if (plan.batches === 0) return { ...expected, amount: { kind: 'message', text: '씨앗이 부족해서 제작 불가' } }
+      const { profit, totalCost } = plan.totals
+      return {
+        verdict: judgeVerdict(profit, totalCost),
+        roi: (profit / totalCost) * 100,
+        amount: { kind: 'profit', profit, unit: `재획비 ${formatWithCommas(plan.potions)}개` },
+      }
+    }
   }
 }
 
@@ -53,7 +75,7 @@ export function ResultPanel({
 
   return (
     <div className="flex flex-col gap-5">
-      <VerdictBanner verdict={result.verdict} roi={result.perPotion.roi} amount={bannerAmount(tab, result, plan)} />
+      <VerdictBanner {...bannerContent(tab, result, plan)} />
       <KeyStats inputs={inputs} result={result} />
       <BreakdownCard
         tab={tab}
