@@ -73,12 +73,14 @@ describe('analyzeLuck', () => {
     expect(bottom1.potions).toBe(252)
   })
 
-  it('"내 씨앗" 탭의 예상 결과와 같은 오일 개수일 때 순이익이 정확히 일치한다', () => {
+  it('오일이 딱 기대값만큼 나오면 "내 씨앗" 탭 손익과 일치한다 (씨앗 1494개 = 시도 249회, 기대 오일 224.1개)', () => {
     const plan = calculateSeedPlan(1494, PRICES.seedPrice, PRICES.crystalPrice, PRICES.potionPrice, 0.9)
     const luck = analyzeLuck(plan.oilAttempts, 0.9, PRICES)
     const outcome = luck.outcomeFor(plan.expectedOils)
     expect(outcome.potions).toBe(plan.potions)
-    expect(outcome.profit).toBeCloseTo(plan.totals.profit, 4)
+    // 실제로 224개가 나오면 기대(224.1개)보다 0.1개 모자란 만큼만 차이 난다
+    const oilCost = (PRICES.seedPrice * 6) / 0.9
+    expect(outcome.profit).toBeCloseTo(plan.totals.profit - 0.1 * oilCost, 2)
   })
 
   it('억까 모드(85%)면 이득 볼 확률이 약 82.1%로 떨어진다', () => {

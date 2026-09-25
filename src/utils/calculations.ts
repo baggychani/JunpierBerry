@@ -164,15 +164,13 @@ export interface SeedPlanResult {
   seedsLeft: number
   expectedOils: number
   oilsLeft: number
-  /** 남는 오일의 이월 가치 (오일 원가 × 개수) */
-  oilCarryValue: number
   batches: number
   potions: number
   crystalsNeeded: number
   stonesNeeded: number
   /**
-   * 예상 오일 개수대로 나왔을 때의 손익. 씨앗 원가는 시도에 쓴 씨앗에서 남는 오일의 이월 가치를 뺀 값,
-   * 매출은 이번에 만든 재획비. 시도하지 않고 남은 씨앗(6개 미만)은 원가에서 뺀다.
+   * 이번에 만드는 재획비(batches회 제작)의 기대 손익 = 재획비 개수 × 개당 기대이익.
+   * 남는 오일과 내림으로 생기는 오일 끝수는 오일 원가로 이월되므로 손익에 넣지 않는다.
    */
   totals: BatchResult
 }
@@ -196,37 +194,19 @@ export function calculateSeedPlan(
   const oilAttempts = Math.floor(safeSeeds / SEEDS_PER_OIL_ATTEMPT)
   const expectedOils = Math.floor(oilAttempts * oilSuccessRate + FLOOR_EPSILON)
   const batches = Math.floor(expectedOils / OILS_PER_POTION_BATCH)
-  const potions = batches * POTIONS_PER_BATCH
-  const oilsLeft = expectedOils - batches * OILS_PER_POTION_BATCH
-  const oilCarryValue = oilsLeft * calculateOilUnitCost(seedPrice, oilSuccessRate)
-
-  const seedCost = oilAttempts * SEEDS_PER_OIL_ATTEMPT * seedPrice - oilCarryValue
-  const crystalCost = batches * CRYSTALS_PER_POTION_BATCH * crystalPrice
-  const stoneCost = batches * STONES_PER_POTION_BATCH * PHILOSOPHER_STONE_PRICE
-  const totalCost = seedCost + crystalCost + stoneCost
-  const grossRevenue = potions * potionPrice
-  const netRevenue = grossRevenue * AUCTION_NET_RATE
+  const batch = calculateBatchProfit(seedPrice, crystalPrice, potionPrice, oilSuccessRate)
 
   return {
     seeds: safeSeeds,
     oilAttempts,
     seedsLeft: safeSeeds - oilAttempts * SEEDS_PER_OIL_ATTEMPT,
     expectedOils,
-    oilsLeft,
-    oilCarryValue,
+    oilsLeft: expectedOils - batches * OILS_PER_POTION_BATCH,
     batches,
-    potions,
+    potions: batches * POTIONS_PER_BATCH,
     crystalsNeeded: batches * CRYSTALS_PER_POTION_BATCH,
     stonesNeeded: batches * STONES_PER_POTION_BATCH,
-    totals: {
-      seedCost,
-      crystalCost,
-      stoneCost,
-      totalCost,
-      grossRevenue,
-      netRevenue,
-      profit: netRevenue - totalCost,
-    },
+    totals: scaleBatchResult(batch, batches),
   }
 }
 

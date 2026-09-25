@@ -1,6 +1,6 @@
 import { OILS_PER_POTION_BATCH, SEEDS_PER_OIL_ATTEMPT } from '../constants/crafting'
 import type { SeedPlanResult } from '../utils/calculations'
-import { formatMesos, formatWithCommas } from '../utils/mesosFormatter'
+import { formatWithCommas } from '../utils/mesosFormatter'
 import { BreakdownRows } from './BreakdownRows'
 import { CountInput } from './CountInput'
 import { StatRow } from './StatRow'
@@ -35,7 +35,7 @@ function Arrow() {
 function leftoverText(plan: SeedPlanResult): string {
   const parts: string[] = []
   if (plan.seedsLeft > 0) parts.push(`씨앗 ${formatWithCommas(plan.seedsLeft)}개`)
-  if (plan.oilsLeft > 0) parts.push(`오일 ${formatWithCommas(plan.oilsLeft)}개(${formatMesos(plan.oilCarryValue)} 이월)`)
+  if (plan.oilsLeft > 0) parts.push(`오일 ${formatWithCommas(plan.oilsLeft)}개`)
   return parts.join(' · ')
 }
 
