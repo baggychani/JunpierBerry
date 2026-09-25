@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { calculateSeedPlan } from './calculations'
-import { analyzeLuck, binomialDistribution, quantile } from './luck'
+import { calculateOilProfit, calculateSeedPlan } from './calculations'
+import { analyzeLuck, binomialDistribution, findBreakEvenOils, quantile } from './luck'
 
 // 실제 사례: 씨앗 85만 / 결정 25만 / 재획비 548만, 씨앗 1494개 = 오일 시도 249회
 const PRICES = { seedPrice: 850_000, crystalPrice: 250_000, potionPrice: 5_480_000 }
@@ -93,5 +93,37 @@ describe('analyzeLuck', () => {
     const luck = analyzeLuck(ATTEMPTS, 0.9, { ...PRICES, potionPrice: 1_000_000 })
     expect(luck.breakEvenOils).toBeNull()
     expect(luck.profitProbability).toBe(0)
+  })
+})
+
+describe('findBreakEvenOils', () => {
+  it('오일을 하나씩 세는 방식과 항상 같은 답을 낸다 (가격·시도 횟수·성공률 무작위 2,000가지)', () => {
+    let seed = 12345
+    const rand = () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31
+    for (let i = 0; i < 2000; i++) {
+      const attempts = Math.floor(rand() * 400)
+      const rate = rand() < 0.5 ? 0.9 : 0.85
+      const inputs = {
+        seedPrice: Math.round(rand() * 1_500_000),
+        crystalPrice: Math.round(rand() * 600_000),
+        potionPrice: Math.round(rand() * 9_000_000),
+      }
+      const profitAt = (oils: number) => calculateOilProfit(oils, attempts, inputs, rate)
+      let brute: number | null = null
+      for (let x = 0; x <= attempts; x++) {
+        if (profitAt(x) >= 0) {
+          brute = x
+          break
+        }
+      }
+      expect(findBreakEvenOils(attempts, profitAt)).toBe(brute)
+    }
+  })
+
+  it('시도 1천만 회도 즉시 계산한다', () => {
+    const started = performance.now()
+    const luck = analyzeLuck(10_000_000, 0.9, PRICES)
+    expect(luck.breakEvenOils).not.toBeNull()
+    expect(performance.now() - started).toBeLessThan(1000)
   })
 })

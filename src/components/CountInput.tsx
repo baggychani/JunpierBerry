@@ -24,6 +24,7 @@ export function CountInput({ label, unit, value, onChange, placeholder }: CountI
           type="text"
           inputMode="numeric"
           autoComplete="off"
+          maxLength={10}
           className={NUMBER_INPUT_CLASS}
           value={value === null ? '' : String(value)}
           onChange={handleChange}

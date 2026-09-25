@@ -44,6 +44,7 @@ export function MoneyInput({ label, value, onChange, placeholder }: MoneyInputPr
           type="text"
           inputMode="decimal"
           autoComplete="off"
+          maxLength={12}
           className={NUMBER_INPUT_CLASS}
           value={text}
           onChange={handleChange}

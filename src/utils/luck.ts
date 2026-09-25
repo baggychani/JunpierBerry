@@ -81,6 +81,30 @@ export interface LuckAnalysis {
   outcomeFor: (oils: number) => OilOutcome
 }
 
+/**
+ * 순이익이 0 이상이 되는 최소 오일 개수 (0 ~ maxOils). 없으면 null.
+ * 오일 x = 5b + r개일 때 순이익은 나머지 r마다 제작 횟수 b에 대한 일차식이라,
+ * 오일을 하나씩 세지 않고 r = 0..4 각각 b를 바로 풀어서 가장 작은 x를 고른다.
+ */
+export function findBreakEvenOils(maxOils: number, profitAt: (oils: number) => number): number | null {
+  let best: number | null = null
+  for (let r = 0; r <= Math.min(4, maxOils); r++) {
+    const base = profitAt(r)
+    let b = 0
+    if (base < 0) {
+      const slope = profitAt(r + 5) - base
+      if (slope <= 0) continue
+      b = Math.ceil(-base / slope)
+      // 부동소수점 오차로 한 칸 어긋날 수 있어서 실제 값으로 보정한다
+      while (b > 0 && profitAt(5 * (b - 1) + r) >= 0) b--
+      while (profitAt(5 * b + r) < 0) b++
+    }
+    const oils = 5 * b + r
+    if (oils <= maxOils && (best === null || oils < best)) best = oils
+  }
+  return best
+}
+
 /** 이 이상이면 분포 계산을 생략한다 (시도 1천만 회 ≈ 씨앗 6천만 개) */
 export const MAX_LUCK_ATTEMPTS = 10_000_000
 
@@ -94,13 +118,7 @@ export function analyzeLuck(attempts: number, successRate: number, inputs: Craft
     if (profitAt(dist.start + i) >= 0) profitProbability += prob
   })
 
-  let breakEvenOils: number | null = null
-  for (let oils = 0; oils <= attempts; oils++) {
-    if (profitAt(oils) >= 0) {
-      breakEvenOils = oils
-      break
-    }
-  }
+  const breakEvenOils = findBreakEvenOils(attempts, profitAt)
 
   return {
     attempts,

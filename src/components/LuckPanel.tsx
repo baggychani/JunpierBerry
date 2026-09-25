@@ -1,6 +1,5 @@
-import { useMemo } from 'react'
-import type { CraftingInputs, SeedPlanResult } from '../utils/calculations'
-import { analyzeLuck, MAX_LUCK_ATTEMPTS } from '../utils/luck'
+import type { SeedPlanResult } from '../utils/calculations'
+import type { LuckAnalysis } from '../utils/luck'
 import { formatMesos, formatProbability, formatWithCommas, scientificParts } from '../utils/mesosFormatter'
 import { OilDistributionChart } from './OilDistributionChart'
 
@@ -17,18 +16,13 @@ const signedMesos = (value: number) => `${Math.round(value) > 0 ? '+' : ''}${for
 
 interface LuckPanelProps {
   plan: SeedPlanResult
-  inputs: CraftingInputs
   oilSuccessRate: number
+  /** 시도 횟수가 너무 많아 분포 계산을 생략했으면 null */
+  luck: LuckAnalysis | null
 }
 
-export function LuckPanel({ plan, inputs, oilSuccessRate }: LuckPanelProps) {
+export function LuckPanel({ plan, oilSuccessRate, luck }: LuckPanelProps) {
   const attempts = plan.oilAttempts
-  const tooLarge = attempts > MAX_LUCK_ATTEMPTS
-  const { seedPrice, crystalPrice, potionPrice } = inputs
-  const luck = useMemo(
-    () => (tooLarge ? null : analyzeLuck(attempts, oilSuccessRate, { seedPrice, crystalPrice, potionPrice })),
-    [tooLarge, attempts, oilSuccessRate, seedPrice, crystalPrice, potionPrice],
-  )
   const allSuccessIsRare = luck !== null && luck.allSuccessLog10 <= -4
   const ratePercent = Math.round(oilSuccessRate * 100)
 

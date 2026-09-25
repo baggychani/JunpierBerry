@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { BreakdownTab } from './components/BreakdownCard'
 import { LuckPanel } from './components/LuckPanel'
 import { PricePanel, type PriceKey } from './components/PricePanel'
 import { ResultPanel } from './components/ResultPanel'
 import { OIL_CRAFT_SUCCESS_RATE, PESSIMISTIC_OIL_SUCCESS_RATE } from './constants/crafting'
 import { calculateAll, calculateSeedPlan } from './utils/calculations'
+import { analyzeLuck, MAX_LUCK_ATTEMPTS } from './utils/luck'
 
 const STORAGE_KEY = 'juniperberry-expert:last-prices'
 
@@ -77,10 +78,21 @@ export default function App() {
     inputs && seedCount !== null
       ? calculateSeedPlan(seedCount, inputs.seedPrice, inputs.crystalPrice, inputs.potionPrice, oilSuccessRate)
       : null
+  // 운빨 패널은 화면 폭에 따라 두 군데 중 한 곳에 보이지만 분포 계산은 여기서 한 번만 한다
+  const luckAttempts = inputs && plan && breakdownTab === 'seeds' ? plan.oilAttempts : 0
+  const luck = useMemo(
+    () =>
+      luckAttempts > 0 &&
+      luckAttempts <= MAX_LUCK_ATTEMPTS &&
+      seedPrice !== null &&
+      crystalPrice !== null &&
+      potionPrice !== null
+        ? analyzeLuck(luckAttempts, oilSuccessRate, { seedPrice, crystalPrice, potionPrice })
+        : null,
+    [luckAttempts, oilSuccessRate, seedPrice, crystalPrice, potionPrice],
+  )
   const luckPanel =
-    inputs && plan && breakdownTab === 'seeds' && plan.oilAttempts > 0 ? (
-      <LuckPanel plan={plan} inputs={inputs} oilSuccessRate={oilSuccessRate} />
-    ) : null
+    plan && luckAttempts > 0 ? <LuckPanel plan={plan} oilSuccessRate={oilSuccessRate} luck={luck} /> : null
 
   const patch = (partial: Partial<StoredState>) => setState((s) => ({ ...s, ...partial }))
 
@@ -89,7 +101,7 @@ export default function App() {
       <header className={PAGE_GRID}>
         <div className="text-center lg:col-span-2 min-[1440px]:col-span-1 min-[1440px]:col-start-2">
           <p className="font-body text-sm text-maple-brown/70">쥬니퍼베리 씨앗 → 소형 재물 획득의 비약</p>
-          <h1 className="font-display text-3xl text-maple-brown drop-shadow-sm sm:text-4xl">재획비 제작 수익 계산기</h1>
+          <h1 className="mt-2 font-display text-3xl text-maple-brown drop-shadow-sm sm:text-4xl">재획비 제작 수익 계산기</h1>
         </div>
       </header>
 
