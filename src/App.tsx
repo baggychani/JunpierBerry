@@ -100,7 +100,7 @@ export default function App() {
   const patch = (partial: Partial<StoredState>) => setState((s) => ({ ...s, ...partial }))
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pb-8 pt-4 sm:pb-12 sm:pt-6 lg:max-w-5xl min-[1440px]:max-w-none">
+    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 py-4 sm:py-6 lg:max-w-5xl min-[1440px]:max-w-none">
       <header className={PAGE_GRID}>
         <div className="text-center lg:col-span-2 min-[1440px]:col-span-1 min-[1440px]:col-start-2">
           <p className="font-body text-sm text-maple-brown/70">쥬니퍼베리 씨앗 → 소형 재물 획득의 비약</p>
@@ -143,7 +143,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className={`mt-auto pb-2 pt-8 ${PAGE_GRID}`}>
+      <footer className={`mt-auto pt-8 ${PAGE_GRID}`}>
         <div className="flex flex-col items-center gap-0.5 text-center font-body text-[11px] text-maple-brown/50 lg:col-start-2">
           <p>© {new Date().getFullYear()} 호엥지기(엘리시움)</p>
           <a href="MAPLESTORY_FONT_LICENSE.txt" className="hover:underline">
