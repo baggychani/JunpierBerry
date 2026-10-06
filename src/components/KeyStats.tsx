@@ -9,7 +9,7 @@ interface KeyStatsProps {
 export function KeyStats({ inputs, result }: KeyStatsProps) {
   const { perPotion, breakEvenPotionPrice, maxSeedPrice, seedPriceMargin } = result
   const marginIsGood = seedPriceMargin >= 0
-  // 재획비가 결정+현자의 돌 값보다도 싸면 씨앗을 공짜로 받아도 손해라 매입가가 음수가 된다
+  // 소재비가 결정+현자의 돌 값보다도 싸면 씨앗을 공짜로 받아도 손해라 매입가가 음수가 된다
   const seedBuyable = maxSeedPrice > 0
 
   return (
@@ -40,7 +40,7 @@ export function KeyStats({ inputs, result }: KeyStatsProps) {
       </div>
 
       <div className="maple-panel flex flex-col items-center gap-1 px-4 py-4 text-center">
-        <span className="font-body text-xs text-maple-brown/60">재획비 손익분기점</span>
+        <span className="font-body text-xs text-maple-brown/60">소재비 손익분기점</span>
         <span className="font-display text-2xl text-maple-brown">{formatMesos(breakEvenPotionPrice)}</span>
         <span className="font-body text-[11px] text-maple-brown/50">현재가 {formatMesos(inputs.potionPrice)}</span>
       </div>

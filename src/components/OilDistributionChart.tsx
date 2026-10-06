@@ -132,7 +132,7 @@ export function OilDistributionChart({ luck }: { luck: LuckAnalysis }) {
         </span>{' '}
         · 확률 {formatProbability(active.prob)} · 이 이상 나올 확률 {formatProbability(active.atLeast)}
         <br />
-        재획비 {range(formatWithCommas(activeFrom.potions), formatWithCommas(activeTo.potions))}개 · 순이익{' '}
+        소재비 {range(formatWithCommas(activeFrom.potions), formatWithCommas(activeTo.potions))}개 · 순이익{' '}
         <span className={activeTo.profit < 0 ? 'text-red-600' : 'text-maple-leaf'}>
           {range(signedMesos(activeFrom.profit), signedMesos(activeTo.profit))}
         </span>

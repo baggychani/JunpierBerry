@@ -19,7 +19,7 @@ const CRYSTAL_PRICE = 350_000
 const POTION_PRICE = 5_800_000
 
 describe('calculateExpectedSeedsPerPotion', () => {
-  it('재획비 1개당 기대 씨앗 소모량은 5/0.9', () => {
+  it('소재비 1개당 기대 씨앗 소모량은 5/0.9', () => {
     expect(calculateExpectedSeedsPerPotion()).toBeCloseTo(5 / 0.9, 10)
   })
 })
@@ -153,11 +153,11 @@ describe('calculateSeedPlan', () => {
     expect(result.oilsLeft).toBe(0)
     expect(result.batches).toBe(0)
     expect(result.potions).toBe(0)
-    // 재획비를 못 만들면 쓴 씨앗은 오일 재고로 이월되므로 손익 0
+    // 소재비를 못 만들면 쓴 씨앗은 오일 재고로 이월되므로 손익 0
     expect(result.totals.profit).toBe(0)
   })
 
-  it('오일 14개(성공률 100% 가정)면 제작 2회 = 재획비 12개, 오일 4개가 남는다', () => {
+  it('오일 14개(성공률 100% 가정)면 제작 2회 = 소재비 12개, 오일 4개가 남는다', () => {
     const result = plan(14 * 6, 1)
     expect(result.expectedOils).toBe(14)
     expect(result.batches).toBe(2)
@@ -167,7 +167,7 @@ describe('calculateSeedPlan', () => {
     expect(result.stonesNeeded).toBe(2)
   })
 
-  it('씨앗 300개(90%)는 오일 45개 → 재획비 54개, 이익은 배치 이익의 9배', () => {
+  it('씨앗 300개(90%)는 오일 45개 → 소재비 54개, 이익은 배치 이익의 9배', () => {
     const result = plan(300)
     const batch = calculateBatchProfit(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)
 
@@ -181,7 +181,7 @@ describe('calculateSeedPlan', () => {
     expect(Math.round(result.totals.profit)).toBe(15_195_000)
   })
 
-  it('억까 모드(85%)면 같은 씨앗으로 만들 수 있는 재획비가 줄어든다', () => {
+  it('억까 모드(85%)면 같은 씨앗으로 만들 수 있는 소재비가 줄어든다', () => {
     const result = plan(300, 0.85)
     expect(result.expectedOils).toBe(42) // 42.5를 내림
     expect(result.batches).toBe(8)
@@ -201,7 +201,7 @@ describe('calculateSeedPlan', () => {
     expect(result.stonesNeeded).toBe(59)
   })
 
-  it('손익은 재획비 개수 × 개당 기대이익 (남는 오일·오일 끝수는 이월)', () => {
+  it('손익은 소재비 개수 × 개당 기대이익 (남는 오일·오일 끝수는 이월)', () => {
     // 씨앗 100개(90%): 시도 16회 → 예상 오일 14.4 → 14개 → 제작 2회, 씨앗 4개/오일 4개 남음
     const result = plan(100)
     const perPotion = calculateProfitPerPotion(SEED_PRICE, CRYSTAL_PRICE, POTION_PRICE)

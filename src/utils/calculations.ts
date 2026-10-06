@@ -14,18 +14,18 @@ export function calculateExpectedSeedsPerOil(oilSuccessRate: number = OIL_CRAFT_
   return SEEDS_PER_OIL_ATTEMPT / oilSuccessRate
 }
 
-/** 재획비 1개당 기대 씨앗 소모량 (기본 = 5 / 0.9 ≈ 5.5556) */
+/** 소재비 1개당 기대 씨앗 소모량 (기본 = 5 / 0.9 ≈ 5.5556) */
 export function calculateExpectedSeedsPerPotion(oilSuccessRate: number = OIL_CRAFT_SUCCESS_RATE): number {
   const seedsPerBatch = OILS_PER_POTION_BATCH * calculateExpectedSeedsPerOil(oilSuccessRate)
   return seedsPerBatch / POTIONS_PER_BATCH
 }
 
-/** 재획비 1개당 기대 결정 소모량 (= 2 / 6 = 1/3) */
+/** 소재비 1개당 기대 결정 소모량 (= 2 / 6 = 1/3) */
 export function calculateCrystalsPerPotion(): number {
   return CRYSTALS_PER_POTION_BATCH / POTIONS_PER_BATCH
 }
 
-/** 재획비 1개당 현자의 돌 소모량 (= 1 / 6) */
+/** 소재비 1개당 현자의 돌 소모량 (= 1 / 6) */
 export function calculateStonesPerPotion(): number {
   return STONES_PER_POTION_BATCH / POTIONS_PER_BATCH
 }
@@ -37,7 +37,7 @@ export interface CostBreakdown {
   totalCost: number
 }
 
-/** 재획비 1개당 기대 제작원가(씨앗/결정/현자의돌 세부 내역 포함) */
+/** 소재비 1개당 기대 제작원가(씨앗/결정/현자의돌 세부 내역 포함) */
 export function calculateExpectedCostPerPotion(
   seedPrice: number,
   crystalPrice: number,
@@ -54,7 +54,7 @@ export function calculateExpectedCostPerPotion(
   }
 }
 
-/** 경매장 수수료 5% 차감 후 재획비 1개 실수령액 */
+/** 경매장 수수료 5% 차감 후 소재비 1개 실수령액 */
 export function calculateNetPotionSalePrice(potionPrice: number): number {
   return potionPrice * AUCTION_NET_RATE
 }
@@ -72,7 +72,7 @@ export interface ProfitResult {
   roi: number
 }
 
-/** 재획비 1개당 기대이익 및 ROI */
+/** 소재비 1개당 기대이익 및 ROI */
 export function calculateProfitPerPotion(
   seedPrice: number,
   crystalPrice: number,
@@ -87,7 +87,7 @@ export function calculateProfitPerPotion(
   return { cost, netSalePrice, auctionFee, profit, roi }
 }
 
-/** 재획비 손익분기 표시가격 (경매장 등록가 기준) */
+/** 소재비 손익분기 표시가격 (경매장 등록가 기준) */
 export function calculateBreakEvenPotionPrice(
   seedPrice: number,
   crystalPrice: number,
@@ -97,7 +97,7 @@ export function calculateBreakEvenPotionPrice(
   return cost.totalCost / AUCTION_NET_RATE
 }
 
-/** 현재 재획비/결정 가격 기준, 기대값상 손해가 아닌 씨앗 최대 매입가격 */
+/** 현재 소재비/결정 가격 기준, 기대값상 손해가 아닌 씨앗 최대 매입가격 */
 export function calculateMaxSeedPrice(
   crystalPrice: number,
   potionPrice: number,
@@ -120,7 +120,7 @@ export interface BatchResult {
   profit: number
 }
 
-/** 재획비 6개(한 배치) 기준 기대손익 */
+/** 소재비 6개(한 배치) 기준 기대손익 */
 export function calculateBatchProfit(
   seedPrice: number,
   crystalPrice: number,
@@ -169,7 +169,7 @@ export interface SeedPlanResult {
   crystalsNeeded: number
   stonesNeeded: number
   /**
-   * 이번에 만드는 재획비(batches회 제작)의 기대 손익 = 재획비 개수 × 개당 기대이익.
+   * 이번에 만드는 소재비(batches회 제작)의 기대 손익 = 소재비 개수 × 개당 기대이익.
    * 남는 오일과 내림으로 생기는 오일 끝수는 오일 원가로 이월되므로 손익에 넣지 않는다.
    */
   totals: BatchResult
@@ -178,10 +178,10 @@ export interface SeedPlanResult {
 const FLOOR_EPSILON = 1e-9
 
 /**
- * 보유 씨앗 개수로 만들 수 있는 오일 → 재획비와 예상 손익을 계산.
+ * 보유 씨앗 개수로 만들 수 있는 오일 → 소재비와 예상 손익을 계산.
  * 개수는 항상 정수이므로 모든 단계에서 내림한다.
  * (예: 씨앗 2000개 → 오일 333회 시도(씨앗 2개 남음) → 예상 오일 299.7 → 299개
- *  → 제작 59회 = 재획비 354개, 오일 4개 남음)
+ *  → 제작 59회 = 소재비 354개, 오일 4개 남음)
  */
 export function calculateSeedPlan(
   seeds: number,
@@ -214,7 +214,7 @@ export interface OilOutcome {
   oils: number
   batches: number
   potions: number
-  /** 시도에 쓴 씨앗을 원가로, 이번에 만든 재획비를 매출로, 남는 오일은 오일 원가로 이월해서 친 순이익 */
+  /** 시도에 쓴 씨앗을 원가로, 이번에 만든 소재비를 매출로, 남는 오일은 오일 원가로 이월해서 친 순이익 */
   profit: number
 }
 

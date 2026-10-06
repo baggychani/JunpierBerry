@@ -18,7 +18,7 @@ const VERDICT_STYLE: Record<Verdict, string> = {
 }
 
 export type BannerAmount =
-  | { kind: 'profit'; profit: number; /** 기대이익의 기준 수량 ("개", "6개", "재획비 12개") */ unit: string }
+  | { kind: 'profit'; profit: number; /** 기대이익의 기준 수량 ("개", "6개", "소재비 12개") */ unit: string }
   | { kind: 'message'; text: string }
 
 interface VerdictBannerProps {

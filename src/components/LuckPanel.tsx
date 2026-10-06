@@ -73,7 +73,7 @@ export function LuckPanel({ plan, oilSuccessRate, luck }: LuckPanelProps) {
                 <tr className="border-b border-maple-brown/20 text-[11px] text-maple-brown/60">
                   <th scope="col" className="py-1 text-left font-medium">운</th>
                   <th scope="col" className="py-1 text-right font-medium">오일</th>
-                  <th scope="col" className="py-1 text-right font-medium">재획비</th>
+                  <th scope="col" className="py-1 text-right font-medium">소재비</th>
                   <th scope="col" className="py-1 text-right font-medium">순이익</th>
                 </tr>
               </thead>

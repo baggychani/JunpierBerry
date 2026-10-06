@@ -101,7 +101,7 @@ export default function App() {
       <header className={PAGE_GRID}>
         <div className="text-center lg:col-span-2 min-[1440px]:col-span-1 min-[1440px]:col-start-2">
           <p className="font-body text-sm text-maple-brown/70">쥬니퍼베리 씨앗 → 소형 재물 획득의 비약</p>
-          <h1 className="mt-2 font-display text-3xl text-maple-brown drop-shadow-sm sm:text-4xl">재획비 제작 수익 계산기</h1>
+          <h1 className="mt-2 font-display text-3xl text-maple-brown drop-shadow-sm sm:text-4xl">소재비 제작 수익 계산기</h1>
         </div>
       </header>
 

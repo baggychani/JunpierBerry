@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { calculateOilProfit, calculateSeedPlan } from './calculations'
 import { analyzeLuck, binomialDistribution, findBreakEvenOils, quantile } from './luck'
 
-// 실제 사례: 씨앗 85만 / 결정 25만 / 재획비 548만, 씨앗 1494개 = 오일 시도 249회
+// 실제 사례: 씨앗 85만 / 결정 25만 / 소재비 548만, 씨앗 1494개 = 오일 시도 249회
 const PRICES = { seedPrice: 850_000, crystalPrice: 250_000, potionPrice: 5_480_000 }
 const ATTEMPTS = 249
 
@@ -58,7 +58,7 @@ describe('analyzeLuck', () => {
     expect(luck.allSuccessLog10).toBeCloseTo(Math.log10(4.04e-12), 2)
   })
 
-  it('운별 결과는 오일 → 재획비(5개당 6개) → 순이익으로 이어지고 남는 오일은 오일 원가로 이월', () => {
+  it('운별 결과는 오일 → 소재비(5개당 6개) → 순이익으로 이어지고 남는 오일은 오일 원가로 이월', () => {
     const luck = analyzeLuck(ATTEMPTS, 0.9, PRICES)
     const median = luck.rows.find((r) => r.key === 'median')!.outcome
     expect(median.oils).toBe(224)

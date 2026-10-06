@@ -1,4 +1,4 @@
-# 쥬니퍼베리 재획비 계산기
+# 쥬니퍼베리 소재비 계산기
 
 쥬니퍼베리 씨앗 → 소형 재물 획득의 비약 제작 수익성을 현재 경매장 시세로 즉시 계산하는 계산기.
 
@@ -41,7 +41,7 @@ src/
     PricePanel.tsx        # 시세 입력 3개 + 억까 시뮬레이션 스위치
     ResultPanel.tsx       # 결과 영역 조립 (VerdictBanner / KeyStats / BreakdownCard)
     BreakdownCard.tsx     # 손익 상세 탭 (개당 / 6개 / 내 씨앗)
-    SeedPlanView.tsx      # 보유 씨앗 → 오일 → 재획비 계산 결과
+    SeedPlanView.tsx      # 보유 씨앗 → 오일 → 소재비 계산 결과
     LuckPanel.tsx         # "내 씨앗" 탭의 오일 운빨 분포 (넓은 화면은 오른쪽 여백, 그 외는 결과 아래)
     OilDistributionChart.tsx # 분포 막대그래프 (손익분기선, 정배, 가운데 80% 구간)
   App.tsx                 # 상태 + localStorage 저장 + 레이아웃

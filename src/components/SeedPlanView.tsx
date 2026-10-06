@@ -43,7 +43,7 @@ function shortageNotice(plan: SeedPlanResult): string {
   if (plan.oilAttempts === 0) {
     return `씨앗이 ${SEEDS_PER_OIL_ATTEMPT}개 이상 있어야 오일을 만들 수 있어요.`
   }
-  return `예상 오일이 ${OILS_PER_POTION_BATCH}개 이상 모여야 재획비를 만들 수 있어요. (지금 ${formatWithCommas(plan.expectedOils)}개)`
+  return `예상 오일이 ${OILS_PER_POTION_BATCH}개 이상 모여야 소재비를 만들 수 있어요. (지금 ${formatWithCommas(plan.expectedOils)}개)`
 }
 
 interface SeedPlanViewProps {
@@ -73,7 +73,7 @@ export function SeedPlanView({ plan, oilSuccessRate, seedCount, onSeedCountChang
             <FlowStep label="예상 오일" value={formatWithCommas(plan.expectedOils)} caption={`성공률 ${ratePercent}%`} />
             <Arrow />
             <FlowStep
-              label="재획비"
+              label="소재비"
               value={formatWithCommas(plan.potions)}
               caption={`${formatWithCommas(plan.batches)}회 제작`}
             />

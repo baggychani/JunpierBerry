@@ -49,7 +49,7 @@ function bannerContent(tab: BreakdownTab, result: FullCalculationResult, plan: S
       return {
         verdict: judgeVerdict(profit, totalCost),
         roi: (profit / totalCost) * 100,
-        amount: { kind: 'profit', profit, unit: `재획비 ${formatWithCommas(plan.potions)}개` },
+        amount: { kind: 'profit', profit, unit: `소재비 ${formatWithCommas(plan.potions)}개` },
       }
     }
   }
