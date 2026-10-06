@@ -12,7 +12,7 @@ function itemLabel(icon: string, name: string): ReactNode {
   return (
     <>
       {'ㄴ '}
-      <span className="relative inline-block pl-6">
+      <span className="relative inline-block pl-8">
         <img
           src={icon}
           alt=""
@@ -35,7 +35,7 @@ export function BreakdownRows({ data }: { data: BatchResult }) {
   return (
     <div>
       <StatRow label="기대 원가" value={meso(data.totalCost)} emphasis />
-      <StatRow label={itemLabel(seedIcon, '씨앗')} value={meso(data.seedCost)} />
+      <StatRow label={itemLabel(seedIcon, '쥬니퍼베리 씨앗')} value={meso(data.seedCost)} />
       <StatRow label={itemLabel(crystalIcon, '최상급 아이템 결정')} value={meso(data.crystalCost)} />
       <StatRow label={itemLabel(stoneIcon, '현자의 돌')} value={meso(data.stoneCost)} />
       <StatRow label="경매장 판매가" value={meso(data.grossRevenue)} />

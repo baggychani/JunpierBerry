@@ -4,6 +4,7 @@ import { NUMBER_INPUT_CLASS } from './inputStyles'
 
 interface MoneyInputProps {
   label: string
+  icon?: string
   value: number | null
   onChange: (value: number | null) => void
   placeholder?: string
@@ -15,7 +16,7 @@ interface MoneyInputProps {
  * 타이핑 중에는 입력한 텍스트를 그대로 보여주고(577. 같은 중간 상태 포함),
  * 포커스를 벗어날 때만 정돈된 형태(쉼표, 불필요한 소수점 정리)로 다시 표시한다.
  */
-export function MoneyInput({ label, value, onChange, placeholder }: MoneyInputProps) {
+export function MoneyInput({ label, icon, value, onChange, placeholder }: MoneyInputProps) {
   const [text, setText] = useState(() => (value === null ? '' : formatManInputValue(value)))
   const [focused, setFocused] = useState(false)
 
@@ -38,7 +39,10 @@ export function MoneyInput({ label, value, onChange, placeholder }: MoneyInputPr
 
   return (
     <label className="flex flex-col gap-1">
-      <span className="font-body text-sm font-medium text-maple-brown/80">{label}</span>
+      <span className="flex items-center gap-2 font-body text-sm font-medium leading-5 text-maple-brown/80">
+        {icon && <img src={icon} alt="" className="h-5 w-5 shrink-0 object-contain" />}
+        {label}
+      </span>
       <div className="relative">
         <input
           type="text"
