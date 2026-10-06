@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import potionIcon from './assets/items/소재비 Item.Consume.0200.img.02003611.info.icon.png'
+import potionIcon from './assets/items/소재비.png'
 import type { BreakdownTab } from './components/BreakdownCard'
 import { LuckPanel } from './components/LuckPanel'
 import { PricePanel, type PriceKey } from './components/PricePanel'
@@ -98,7 +98,7 @@ export default function App() {
   const patch = (partial: Partial<StoredState>) => setState((s) => ({ ...s, ...partial }))
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 py-8 sm:py-12 lg:max-w-5xl min-[1440px]:max-w-none">
+    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col px-4 pb-8 pt-4 sm:pb-12 sm:pt-6 lg:max-w-5xl min-[1440px]:max-w-none">
       <header className={PAGE_GRID}>
         <div className="text-center lg:col-span-2 min-[1440px]:col-span-1 min-[1440px]:col-start-2">
           <p className="font-body text-sm text-maple-brown/70">쥬니퍼베리 씨앗 → 소형 재물 획득의 비약</p>

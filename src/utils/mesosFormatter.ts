@@ -32,6 +32,21 @@ export function formatProbability(prob: number): string {
 }
 
 /**
+ * 문장에 넣을 확률 서술. "12.5%예요" / "약 0.013%예요" / "0.1%도 안 돼요" / "99.9%가 넘어요".
+ * formatProbability의 "0.1% 미만"은 숫자 칸용이라, 뒤에 예요를 붙이면 "미만예요"가 된다.
+ */
+export function formatProbabilitySentence(prob: number): string {
+  if (prob <= 0) return '0%예요'
+  if (prob >= 1) return '100%예요'
+  const percent = prob * 100
+  if (percent >= 99.95) return '99.9%가 넘어요'
+  if (percent >= 0.05) return `${formatProbability(prob)}예요`
+  // 소수 한 자리로는 0.0%가 되는 구간. 0.001% 이상이면 유효숫자로 말하고, 그보다 작으면 상한만 말한다.
+  if (percent < 0.001) return '0.1%도 안 돼요'
+  return `약 ${Number(percent.toPrecision(2))}%예요`
+}
+
+/**
  * 아주 작은 확률(log10 값)을 과학적 표기의 가수·지수로 나눈다: log10(4.04e-12) -> { mantissa: 4, exponent: -12 }.
  * 확률 자체로는 0으로 뭉개지므로 로그로 받는다. 위첨자 문자(⁻¹²)는 쓰지 않는다 — 메이플스토리 서체에 없는 글리프라서.
  */

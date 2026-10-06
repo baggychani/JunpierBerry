@@ -1,6 +1,6 @@
 import type { SeedPlanResult } from '../utils/calculations'
 import type { LuckAnalysis } from '../utils/luck'
-import { formatMesos, formatProbability, formatWithCommas, scientificParts } from '../utils/mesosFormatter'
+import { formatMesos, formatProbability, formatProbabilitySentence, formatWithCommas, scientificParts } from '../utils/mesosFormatter'
 import { OilDistributionChart } from './OilDistributionChart'
 
 function TinyProbability({ log10 }: { log10: number }) {
@@ -101,7 +101,7 @@ export function LuckPanel({ plan, oilSuccessRate, luck }: LuckPanelProps) {
                 <TinyProbability log10={luck.allSuccessLog10} />라 사실상 불가능해요.
               </>
             ) : (
-              `전부 성공해서 ${formatWithCommas(attempts)}개가 나올 확률은 ${formatProbability(10 ** luck.allSuccessLog10)}예요.`
+              `전부 성공해서 ${formatWithCommas(attempts)}개가 나올 확률은 ${formatProbabilitySentence(10 ** luck.allSuccessLog10)}.`
             )}
           </p>
         </>

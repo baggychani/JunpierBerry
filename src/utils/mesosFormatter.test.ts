@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import {
   formatMesos,
   formatProbability,
+  formatProbabilitySentence,
   formatSigned,
   formatSignedPercent,
   scientificParts,
@@ -44,6 +45,24 @@ describe('formatProbability', () => {
     expect(formatProbability(0.99999)).toBe('99.9% 초과')
     expect(formatProbability(0)).toBe('0%')
     expect(formatProbability(1)).toBe('100%')
+  })
+})
+
+describe('formatProbabilitySentence', () => {
+  it('보통 확률은 퍼센트 뒤에 예요를 붙인다', () => {
+    expect(formatProbabilitySentence(0.125)).toBe('12.5%예요')
+    expect(formatProbabilitySentence(0.5)).toBe('50%예요')
+    expect(formatProbabilitySentence(0)).toBe('0%예요')
+    expect(formatProbabilitySentence(1)).toBe('100%예요')
+  })
+
+  it('한 자리로 0.0%가 되는 값은 유효숫자로 말한다 (씨앗 510개·성공률 90% → 시도 85회)', () => {
+    expect(formatProbabilitySentence(0.9 ** 85)).toBe('약 0.013%예요')
+  })
+
+  it('그보다 작거나 100%에 붙으면 미만/초과에 예요를 붙이지 않는다', () => {
+    expect(formatProbabilitySentence(1e-8)).toBe('0.1%도 안 돼요')
+    expect(formatProbabilitySentence(0.99999)).toBe('99.9%가 넘어요')
   })
 })
 
