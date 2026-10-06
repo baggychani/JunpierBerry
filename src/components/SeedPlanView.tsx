@@ -1,3 +1,6 @@
+import oilIcon from '../assets/items/쥬니퍼베리씨앗오일.png'
+import potionIcon from '../assets/items/소재비.png'
+import seedIcon from '../assets/items/쥬니퍼베리씨앗.png'
 import { OILS_PER_POTION_BATCH, SEEDS_PER_OIL_ATTEMPT } from '../constants/crafting'
 import type { SeedPlanResult } from '../utils/calculations'
 import { formatWithCommas } from '../utils/mesosFormatter'
@@ -6,20 +9,24 @@ import { CountInput } from './CountInput'
 import { StatRow } from './StatRow'
 
 interface FlowStepProps {
+  icon: string
   label: string
   value: string
   caption: string
 }
 
-function FlowStep({ label, value, caption }: FlowStepProps) {
+function FlowStep({ icon, label, value, caption }: FlowStepProps) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col items-center rounded-xl border-2 border-maple-brown/20 bg-white/70 px-1.5 py-2 text-center">
-      <span className="font-body text-[11px] text-maple-brown/60">{label}</span>
-      <span className="font-display text-lg leading-tight text-maple-brown sm:text-xl">
-        {value}
-        <span className="ml-0.5 font-body text-xs text-maple-brown/60">개</span>
-      </span>
-      <span className="whitespace-nowrap font-body text-[11px] text-maple-brown/50">{caption}</span>
+    <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl border-2 border-maple-brown/20 bg-white/70 py-2 pl-1.5 pr-1 sm:gap-1.5 sm:pl-2 sm:pr-1.5">
+      <img src={icon} alt="" className="h-6 w-6 shrink-0 object-contain sm:h-8 sm:w-8" />
+      <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+        <span className="font-body text-[11px] text-maple-brown/60">{label}</span>
+        <span className="font-display text-lg leading-tight text-maple-brown sm:text-xl">
+          {value}
+          <span className="ml-0.5 font-body text-xs text-maple-brown/60">개</span>
+        </span>
+        <span className="whitespace-nowrap font-body text-[11px] text-maple-brown/50">{caption}</span>
+      </div>
     </div>
   )
 }
@@ -65,14 +72,21 @@ export function SeedPlanView({ plan, oilSuccessRate, seedCount, onSeedCountChang
         <>
           <div className="flex items-center gap-1.5">
             <FlowStep
+              icon={seedIcon}
               label="씨앗"
               value={formatWithCommas(plan.seeds)}
               caption={`${formatWithCommas(plan.oilAttempts)}회 시도`}
             />
             <Arrow />
-            <FlowStep label="예상 오일" value={formatWithCommas(plan.expectedOils)} caption={`성공률 ${ratePercent}%`} />
+            <FlowStep
+              icon={oilIcon}
+              label="예상 오일"
+              value={formatWithCommas(plan.expectedOils)}
+              caption={`성공률 ${ratePercent}%`}
+            />
             <Arrow />
             <FlowStep
+              icon={potionIcon}
               label="소재비"
               value={formatWithCommas(plan.potions)}
               caption={`${formatWithCommas(plan.batches)}회 제작`}
