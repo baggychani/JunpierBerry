@@ -39,7 +39,7 @@ export function MoneyInput({ label, icon, value, onChange, placeholder }: MoneyI
 
   return (
     <label className="flex flex-col gap-1">
-      <span className="flex items-center gap-2 font-body text-sm font-medium leading-5 text-maple-brown/80">
+      <span className="mb-1.5 flex items-center gap-2 font-body text-sm font-medium leading-5 text-maple-brown/80">
         {icon && <img src={icon} alt="" className="h-5 w-5 shrink-0 object-contain" />}
         {label}
       </span>

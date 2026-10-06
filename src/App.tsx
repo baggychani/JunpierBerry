@@ -102,7 +102,7 @@ export default function App() {
       <header className={PAGE_GRID}>
         <div className="text-center lg:col-span-2 min-[1440px]:col-span-1 min-[1440px]:col-start-2">
           <p className="font-body text-sm text-maple-brown/70">쥬니퍼베리 씨앗 → 소형 재물 획득의 비약</p>
-          <h1 className="mt-2 flex items-center justify-center gap-2 font-display text-3xl text-maple-brown sm:gap-2.5 sm:text-4xl">
+          <h1 className="mt-2 flex items-center justify-center gap-3 font-display text-3xl text-maple-brown sm:gap-3.5 sm:text-4xl">
             <img src={potionIcon} alt="" className="h-[1.15em] w-[1.15em] shrink-0 object-contain" />
             <span className="drop-shadow-sm">소재비 제작 수익 계산기</span>
           </h1>
