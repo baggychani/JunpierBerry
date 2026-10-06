@@ -15,13 +15,25 @@ function TinyProbability({ log10 }: { log10: number }) {
 const signedMesos = (value: number) => `${Math.round(value) > 0 ? '+' : ''}${formatMesos(value)}`
 
 interface LuckPanelProps {
-  plan: SeedPlanResult
+  /** 내 씨앗 탭이 아니면 제목 줄만 남겨 자리를 유지한다 */
+  expanded: boolean
+  plan: SeedPlanResult | null
   oilSuccessRate: number
   /** 시도 횟수가 너무 많아 분포 계산을 생략했으면 null */
   luck: LuckAnalysis | null
 }
 
-export function LuckPanel({ plan, oilSuccessRate, luck }: LuckPanelProps) {
+export function LuckPanel({ expanded, plan, oilSuccessRate, luck }: LuckPanelProps) {
+  const title = <h3 className="font-display text-lg text-maple-brown">오일 운빨 분포</h3>
+
+  if (!expanded || !plan) {
+    return (
+      <section className="maple-panel px-5 py-4" aria-label="오일 운빨 분포">
+        {title}
+      </section>
+    )
+  }
+
   const attempts = plan.oilAttempts
   const allSuccessIsRare = luck !== null && luck.allSuccessLog10 <= -4
   const ratePercent = Math.round(oilSuccessRate * 100)
@@ -29,7 +41,7 @@ export function LuckPanel({ plan, oilSuccessRate, luck }: LuckPanelProps) {
   return (
     <section className="maple-panel flex flex-col gap-4 px-5 py-4" aria-label="오일 운빨 분포">
       <div>
-        <h3 className="font-display text-lg text-maple-brown">오일 운빨 분포</h3>
+        {title}
         <p className="font-body text-xs text-maple-brown/60">
           씨앗 {formatWithCommas(plan.seeds)}개 → 오일 {formatWithCommas(attempts)}회 시도 · 성공률 {ratePercent}%
         </p>

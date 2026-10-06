@@ -79,8 +79,9 @@ export default function App() {
     inputs && seedCount !== null
       ? calculateSeedPlan(seedCount, inputs.seedPrice, inputs.crystalPrice, inputs.potionPrice, oilSuccessRate)
       : null
-  // 운빨 패널은 화면 폭에 따라 두 군데 중 한 곳에 보이지만 분포 계산은 여기서 한 번만 한다
-  const luckAttempts = inputs && plan && breakdownTab === 'seeds' ? plan.oilAttempts : 0
+  // 분포 계산은 내 씨앗 탭에서만 한다. 개당/6개에서는 제목 줄만 남겨 오른쪽 자리를 유지한다.
+  const showLuckDetails = breakdownTab === 'seeds' && plan !== null && plan.oilAttempts > 0
+  const luckAttempts = showLuckDetails ? plan.oilAttempts : 0
   const luck = useMemo(
     () =>
       luckAttempts > 0 &&
@@ -92,8 +93,9 @@ export default function App() {
         : null,
     [luckAttempts, oilSuccessRate, seedPrice, crystalPrice, potionPrice],
   )
-  const luckPanel =
-    plan && luckAttempts > 0 ? <LuckPanel plan={plan} oilSuccessRate={oilSuccessRate} luck={luck} /> : null
+  const luckPanel = inputs ? (
+    <LuckPanel expanded={showLuckDetails} plan={plan} oilSuccessRate={oilSuccessRate} luck={luck} />
+  ) : null
 
   const patch = (partial: Partial<StoredState>) => setState((s) => ({ ...s, ...partial }))
 
