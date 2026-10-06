@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react'
+
 const TONE_CLASS = {
   good: 'text-maple-leaf',
   bad: 'text-red-600',
 }
 
 interface StatRowProps {
-  label: string
+  label: ReactNode
   value: string
   emphasis?: boolean
   tone?: keyof typeof TONE_CLASS
