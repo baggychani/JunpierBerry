@@ -1,3 +1,4 @@
+import oilIcon from '../assets/items/쥬니퍼베리씨앗오일.png'
 import type { SeedPlanResult } from '../utils/calculations'
 import type { LuckAnalysis } from '../utils/luck'
 import { formatMesos, formatProbability, formatProbabilitySentence, formatWithCommas, scientificParts } from '../utils/mesosFormatter'
@@ -24,7 +25,12 @@ interface LuckPanelProps {
 }
 
 export function LuckPanel({ expanded, plan, oilSuccessRate, luck }: LuckPanelProps) {
-  const title = <h3 className="font-display text-lg text-maple-brown">오일 운빨 분포</h3>
+  const title = (
+    <h3 className="flex items-center gap-2 font-display text-lg text-maple-brown">
+      <img src={oilIcon} alt="" className="h-[1.15em] w-[1.15em] shrink-0 object-contain" />
+      오일 운빨 분포
+    </h3>
+  )
 
   if (!expanded || !plan) {
     return (
