@@ -1,9 +1,4 @@
-import {
-  AUCTION_FEE_RATE,
-  OIL_CRAFT_SUCCESS_RATE,
-  PHILOSOPHER_STONE_PRICE,
-  POTIONS_PER_BATCH,
-} from '../constants/crafting'
+import { AUCTION_FEE_RATE, PHILOSOPHER_STONE_PRICE, POTIONS_PER_BATCH } from '../constants/crafting'
 import type { ReactNode } from 'react'
 import {
   judgeVerdict,
@@ -71,8 +66,6 @@ export function ResultPanel({
   onSeedCountChange,
   children,
 }: ResultPanelProps) {
-  const isPessimistic = oilSuccessRate < OIL_CRAFT_SUCCESS_RATE
-
   return (
     <div className="flex flex-col gap-5">
       <VerdictBanner {...bannerContent(tab, result, plan)} />
@@ -89,9 +82,7 @@ export function ResultPanel({
       {children}
 
       <p className="text-balance text-center font-body text-[11px] text-maple-brown/50">
-        오일 제작 성공률 {Math.round(oilSuccessRate * 100)}%
-        {isPessimistic ? ` (억까 시뮬레이션, 실제는 ${Math.round(OIL_CRAFT_SUCCESS_RATE * 100)}%)` : ''} · 경매장 수수료{' '}
-        {Math.round(AUCTION_FEE_RATE * 100)}% · 현자의 돌 {formatWithCommas(PHILOSOPHER_STONE_PRICE)}메소 고정 반영
+        경매장 수수료 {Math.round(AUCTION_FEE_RATE * 100)}% · 현자의 돌 {formatWithCommas(PHILOSOPHER_STONE_PRICE)}메소 고정 반영
       </p>
     </div>
   )
