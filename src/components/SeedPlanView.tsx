@@ -17,9 +17,9 @@ interface FlowStepProps {
 
 function FlowStep({ icon, label, value, caption }: FlowStepProps) {
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl border-2 border-maple-brown/20 bg-white/70 py-2 pl-1.5 pr-1 sm:gap-1.5 sm:pl-2 sm:pr-1.5">
-      <img src={icon} alt="" className="h-6 w-6 shrink-0 object-contain sm:h-8 sm:w-8" />
-      <div className="flex min-w-0 flex-1 flex-col items-center text-center">
+    <div className="flex min-w-0 flex-1 items-center gap-1 rounded-xl border-2 border-maple-brown/20 bg-white/70 py-2 pl-3 pr-1.5 sm:pl-4 sm:pr-2">
+      <img src={icon} alt="" className="h-5 w-5 shrink-0 object-contain sm:h-7 sm:w-7" />
+      <div className="flex min-w-0 flex-col items-center text-center">
         <span className="font-body text-[11px] text-maple-brown/60">{label}</span>
         <span className="font-display text-lg leading-tight text-maple-brown sm:text-xl">
           {value}
